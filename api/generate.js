@@ -1,6 +1,7 @@
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
+  // Hanya izinkan metode POST
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -8,16 +9,30 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'GEMINI_API_KEY belum diatur di Environment Variables Vercel.' });
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
-  const maxRetries = 5;
+  const model = 'gemini-3.5-flash-lite';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+  // Ambil payload dari frontend
+  const { useSearch, ...bodyPayload } = req.body || {};
+
+  // Jika mode pencarian aturan aktif, tambahkan tool Google Search & hapus responseMimeType JSON
+  // (Karena API Gemini tidak mengizinkan google_search digabung langsung dengan responseMimeType: application/json)
+  if (useSearch) {
+    bodyPayload.tools = [{ google_search: {} }];
+    if (bodyPayload.generationConfig && bodyPayload.generationConfig.responseMimeType) {
+      delete bodyPayload.generationConfig.responseMimeType;
+    }
+  }
+
+  const maxRetries = 3;
   let lastError = null;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const response = await fetch(url, {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req.body),
+        body: JSON.stringify(bodyPayload),
       });
 
       const data = await response.json();
@@ -26,23 +41,23 @@ module.exports = async function handler(req, res) {
         return res.status(200).json(data);
       }
 
-      // Jika sibuk (503) atau kena limit sesaat (429), tunggu sebentar lalu coba lagi
-      if ((response.status === 503 || response.status === 429) && attempt < maxRetries) {
+      // Jika error 429 (rate limit) atau 503 (high demand), coba lagi setelah jeda
+      if ((response.status === 429 || response.status === 503) && attempt < maxRetries) {
+        const delayMs = attempt * 2000;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
         lastError = data;
-        await new Promise((r) => setTimeout(r, 1500 * attempt));
         continue;
       }
 
       return res.status(response.status).json(data);
     } catch (err) {
-      lastError = { error: err.message };
+      lastError = { error: err.message || 'Terjadi kesalahan koneksi ke server AI.' };
       if (attempt < maxRetries) {
-        await new Promise((r) => setTimeout(r, 1500 * attempt));
+        await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+        continue;
       }
     }
   }
 
-  return res.status(503).json(
-    lastError || { error: 'Server AI sedang sibuk. Silakan coba lagi beberapa saat lagi.' }
-  );
-};
+  return res.status(503).json(lastError || { error: 'Server AI sedang sibuk setelah beberapa kali percobaan.' });
+}
