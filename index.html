@@ -233,8 +233,8 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Soal per Generate</label>
           <select id="gen-count" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="5">5 Soal (Cepat)</option>
-            <option value="10" selected>10 Soal (Disarankan)</option>
+            <option value="110" selected>🔥 Paket Lengkap 110 Soal (30 TWK, 35 TIU, 45 TKP)</option>
+            <option value="10">10 Soal (Cepat)</option>
             <option value="15">15 Soal</option>
           </select>
         </div>
@@ -242,12 +242,19 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Penyimpanan</label>
           <select id="gen-mode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="replace" selected>Ganti seluruh Bank Soal</option>
             <option value="append">Tambahkan ke Bank Soal saat ini</option>
-            <option value="replace">Ganti seluruh Bank Soal</option>
           </select>
         </div>
 
         <div id="gen-status" class="hidden text-xs p-3 rounded-xl bg-blue-50 text-blue-800 border border-blue-200"></div>
+
+        <div id="gen-progress-wrap" class="hidden space-y-1.5">
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="gen-progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="gen-progress-text" class="text-[11px] font-semibold text-slate-600 text-right">0 / 110 soal</div>
+        </div>
 
         <div class="flex gap-2 pt-2">
           <button onclick="closeGenerateModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 font-semibold text-sm text-slate-700 hover:bg-slate-50">
@@ -257,6 +264,29 @@
             Generate Sekarang
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Selesai Ujian -->
+  <div id="modal-finish" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+        ⚠️
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-slate-900">Akhiri Ujian?</h3>
+        <p id="modal-finish-msg" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          Yakin ingin mengakhiri ujian dan melihat hasil skor?
+        </p>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeFinishModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 font-semibold text-sm text-slate-700 hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button onclick="confirmAndFinish()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-semibold text-sm text-white shadow-sm transition">
+          Ya, Selesai
+        </button>
       </div>
     </div>
   </div>
@@ -587,11 +617,20 @@
     function confirmFinish() {
       const unanswered = questions.length - Object.keys(userAnswers).length;
       const msg = unanswered > 0
-        ? `Masih ada ${unanswered} soal belum dijawab. Yakin ingin mengakhiri ujian sekarang?`
-        : 'Yakin ingin mengakhiri ujian dan melihat hasil skor?';
-      if (confirm(msg)) {
-        finishExam();
-      }
+        ? `Masih ada <strong>${unanswered} soal</strong> yang belum dijawab. Yakin ingin mengakhiri ujian sekarang?`
+        : 'Semua soal sudah dijawab. Yakin ingin mengakhiri ujian dan melihat hasil skor?';
+
+      document.getElementById('modal-finish-msg').innerHTML = msg;
+      document.getElementById('modal-finish').classList.remove('hidden');
+    }
+
+    function closeFinishModal() {
+      document.getElementById('modal-finish').classList.add('hidden');
+    }
+
+    function confirmAndFinish() {
+      closeFinishModal();
+      finishExam();
     }
 
     function finishExam() {
@@ -704,9 +743,11 @@
       }).join('');
     }
 
-    // AI Generation via Vercel Serverless (/api/generate)
+    // AI Generation via Vercel Serverless (/api/generate) with Batching
     function openGenerateModal() {
       document.getElementById('gen-status').classList.add('hidden');
+      document.getElementById('gen-progress-wrap').classList.add('hidden');
+      document.getElementById('gen-progress-bar').style.width = '0%';
       document.getElementById('modal-generate').classList.remove('hidden');
     }
 
@@ -714,71 +755,114 @@
       document.getElementById('modal-generate').classList.add('hidden');
     }
 
+    async function fetchBatchFromAI(category, batchCount) {
+      const catLabel = category === 'ALL'
+        ? 'campuran seimbang antara TWK, TIU, dan TKP'
+        : `khusus kategori ${category}`;
+
+      const prompt = `Buatlah ${batchCount} soal latihan SKD CPNS 2026 (standar KepmenPANRB 674/2026) yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catLabel}.
+Untuk TIU sertakan penalaran induktif/analogi/deret/kuantitatif.
+Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur setiap item:
+- Untuk TWK dan TIU:
+  {"category": "TWK" atau "TIU", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "answer": 0-4, "explanation": "pembahasan singkat dan jelas"}
+- Untuk TKP:
+  {"category": "TKP", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "scores": [1,2,3,4,5], "explanation": "pembahasan mengapa opsi skor 5 paling tepat"}`;
+
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || data.error || 'Gagal menghubungi /api/generate');
+      }
+
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error('Format soal yang dikembalikan AI tidak sesuai.');
+      }
+      return parsed;
+    }
+
     async function generateQuestionsAI() {
       const category = document.getElementById('gen-category').value;
       const count = parseInt(document.getElementById('gen-count').value, 10);
       const mode = document.getElementById('gen-mode').value;
       const statusBox = document.getElementById('gen-status');
+      const progressWrap = document.getElementById('gen-progress-wrap');
+      const progressBar = document.getElementById('gen-progress-bar');
+      const progressText = document.getElementById('gen-progress-text');
       const btn = document.getElementById('btn-do-generate');
 
       btn.disabled = true;
-      btn.textContent = 'Sedang membuat soal...';
+      btn.textContent = 'Sedang memproses...';
       statusBox.className = 'text-xs p-3 rounded-xl bg-blue-50 text-blue-800 border border-blue-200';
-      statusBox.textContent = `Meminta Gemini AI membuat ${count} soal SKD baru melalui server Vercel...`;
       statusBox.classList.remove('hidden');
+      progressWrap.classList.remove('hidden');
 
-      const catPrompt = category === 'ALL'
-        ? 'campuran seimbang antara TWK, TIU, dan TKP'
-        : `khusus kategori ${category}`;
+      let batches = [];
+      if (count === 110) {
+        batches = [
+          { cat: 'TWK', n: 15 },
+          { cat: 'TWK', n: 15 },
+          { cat: 'TIU', n: 15 },
+          { cat: 'TIU', n: 10 },
+          { cat: 'TIU', n: 10 },
+          { cat: 'TKP', n: 15 },
+          { cat: 'TKP', n: 15 },
+          { cat: 'TKP', n: 15 }
+        ];
+      } else {
+        batches = [{ cat: category, n: count }];
+      }
 
-      const prompt = `Buatlah ${count} soal latihan SKD CPNS 2026 (standar KepmenPANRB 674/2026) yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catPrompt}.
-Untuk TIU sertakan penalaran induktif/analogi/deret/kuantitatif.
-Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur setiap item:
-- Untuk TWK dan TIU:
-  {"category": "TWK" atau "TIU", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "answer": 0-4 (index benar), "explanation": "pembahasan singkat dan jelas"}
-- Untuk TKP:
-  {"category": "TKP", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "scores": [1,2,3,4,5] (acak urutan poin 1 sampai 5 untuk 5 opsi), "explanation": "pembahasan mengapa opsi skor 5 paling tepat"}`;
+      let collected = [];
+      const totalTarget = batches.reduce((acc, b) => acc + b.n, 0);
 
       try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
-          })
-        });
+        for (let i = 0; i < batches.length; i++) {
+          const b = batches[i];
+          statusBox.textContent = `Tahap ${i + 1}/${batches.length}: Membuat ${b.n} soal ${b.cat === 'ALL' ? 'campuran' : b.cat}... (jangan tutup tab ini)`;
+          
+          const batchResult = await fetchBatchFromAI(b.cat, b.n);
+          collected = [...collected, ...batchResult];
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || data.error || 'Gagal menghubungi /api/generate');
-        }
-
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const cleaned = rawText.replace(/```json|```/g, '').trim();
-        const newQuestions = JSON.parse(cleaned);
-
-        if (!Array.isArray(newQuestions) || newQuestions.length === 0) {
-          throw new Error('Format soal yang dikembalikan AI tidak sesuai.');
+          const pct = Math.min(100, Math.round((collected.length / totalTarget) * 100));
+          progressBar.style.width = `${pct}%`;
+          progressText.textContent = `${collected.length} / ${totalTarget} soal`;
         }
 
         if (mode === 'replace') {
-          questions = newQuestions;
+          questions = collected;
         } else {
-          questions = [...questions, ...newQuestions];
+          questions = [...questions, ...collected];
         }
 
         localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
         updateBankSummary();
 
         statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-        statusBox.textContent = `Berhasil menambahkan ${newQuestions.length} soal baru! Bank soal diperbarui.`;
+        statusBox.textContent = `Selesai! Berhasil membuat ${collected.length} soal baru.`;
         setTimeout(() => {
           closeGenerateModal();
-        }, 1200);
+          progressWrap.classList.add('hidden');
+          progressBar.style.width = '0%';
+        }, 1500);
       } catch (err) {
+        if (collected.length > 0) {
+          questions = mode === 'replace' ? collected : [...questions, ...collected];
+          localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+          updateBankSummary();
+        }
         statusBox.className = 'text-xs p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-200';
-        statusBox.textContent = `Error: ${err.message}`;
+        statusBox.textContent = `Berhenti di ${collected.length} soal (Error: ${err.message}). Soal yang sudah didapat tetap tersimpan.`;
       } finally {
         btn.disabled = false;
         btn.textContent = 'Generate Sekarang';
