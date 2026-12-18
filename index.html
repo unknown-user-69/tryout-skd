@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tryout SKD CPNS 2026 - CAT BKN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn { transition: all 0.15s ease; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- HEADER -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-400 text-blue-950 font-black px-2.5 py-1 rounded text-sm tracking-wide">CAT</div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Tryout SKD CPNS 2026</h1>
+          <p class="text-[11px] text-blue-200 hidden sm:block">KepmenPANRB 674/2026 • Soal Umum + Gemini AI Generator</p>
+        </div>
+      </div>
+      <div id="examTimerBox" class="hidden items-center gap-2 bg-blue-950 px-3 py-1.5 rounded-lg border border-blue-700">
+        <span class="text-xs text-blue-200">Sisa Waktu:</span>
+        <span id="timerDisplay" class="font-mono font-bold text-lg text-amber-300">00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="viewHome" class="space-y-6">
+      <!-- Pengaturan API Key -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-bold text-slate-800">🔑 Konfigurasi Google Gemini API Key</h2>
+            <p class="text-xs text-slate-500">Tersimpan aman di browser perangkatmu (<code>localStorage</code>), tidak di-upload ke GitHub.</p>
+          </div>
+          <span id="apiStatus" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 w-fit">Belum diatur</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="apiKeyInput" type="password" placeholder="Tempel API Key dari Google AI Studio (AIza...)"
+            class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <button onclick="saveApiKey()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            Simpan Key
+          </button>
+          <button onclick="clearApiKey()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold px-3 py-2 rounded-lg transition">
+            Hapus
+          </button>
+        </div>
+      </div>
+
+      <!-- Generator Soal AI -->
+      <div class="bg-gradient-to-br from-blue-900 to-indigo-900 text-white rounded-xl shadow-md p-6">
+        <h2 class="text-xl font-bold mb-1">Generate Paket Soal Baru (AI)</h2>
+        <p class="text-sm text-blue-100 mb-4">Buat soal baru sesuai kisi-kisi terbaru 2026 (TWK kasus, TIU Penalaran Induktif &amp; Numerik, TKP adaptasi TIK) tanpa menyebut jabatan spesifik.</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="genCategory" class="bg-white text-slate-800 text-sm rounded-lg px-3 py-2.5 font-medium focus:outline-none">
+            <option value="MIX">Campuran (TWK + TIU + TKP - 15 Soal)</option>
+            <option value="TWK">Khusus TWK (10 Soal)</option>
+            <option value="TIU">Khusus TIU (10 Soal)</option>
+            <option value="TKP">Khusus TKP (10 Soal)</option>
+          </select>
+          <button id="btnGenerate" onclick="generateQuestionsAI()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-sm px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+            <span>⚡ Generate Soal Baru</span>
+          </button>
+        </div>
+        <p id="genStatus" class="text-xs text-blue-200 mt-3 min-h-[16px]"></p>
+      </div>
+
+      <!-- Pilihan Mode Ujian -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Bank Soal: <span id="bankCount">0</span> Soal</span>
+            <h3 class="font-bold text-lg mt-2">Latihan Semua Bank Soal</h3>
+            <p class="text-xs text-slate-500 mt-1">Kerjakan seluruh soal yang tersimpan saat ini (bawaan + hasil generate AI) dengan timer proporsional.</p>
+          </div>
+          <button onclick="startExam('ALL')" class="mt-4 w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 rounded-lg text-sm transition">
+            Mulai Latihan
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Fokus Subtes</span>
+            <h3 class="font-bold text-lg mt-2">Latihan per Subtes</h3>
+            <p class="text-xs text-slate-500 mt-1">Pilih fokus latihan hanya TWK, TIU, atau TKP untuk mempertajam bagian yang masih lemah.</p>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2">
+            <button onclick="startExam('TWK')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-xs">TWK</button>
+            <button onclick="startExam('TIU')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-xs">TIU</button>
+            <button onclick="startExam('TKP')" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 rounded-lg text-xs">TKP</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">Manajemen Data</span>
+            <h3 class="font-bold text-lg mt-2">Riwayat &amp; Reset</h3>
+            <p class="text-xs text-slate-500 mt-1" id="historySummary">Belum ada riwayat tryout.</p>
+          </div>
+          <button onclick="resetQuestionBank()" class="mt-4 w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 rounded-lg text-sm transition">
+            Reset Bank ke Bawaan
+          </button>
+        </div>
+      </div>
+
+      <!-- Riwayat Skor -->
+      <div id="historyCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-slate-800 mb-3">📊 Riwayat Latihan Terakhir</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-slate-500 uppercase bg-slate-50">
+              <tr>
+                <th class="px-3 py-2">Tanggal</th>
+                <th class="px-3 py-2">Mode</th>
+                <th class="px-3 py-2">TWK</th>
+                <th class="px-3 py-2">TIU</th>
+                <th class="px-3 py-2">TKP</th>
+                <th class="px-3 py-2">Total</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: EXAM ==================== -->
+    <section id="viewExam" class="hidden">
+      <div class="grid lg:grid-cols-4 gap-5">
+        <!-- Area Soal -->
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span id="qNumberBadge" class="bg-blue-900 text-white text-xs font-bold px-2.5 py-1 rounded">Soal 1</span>
+              <span id="qCategoryBadge" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded">TWK</span>
+              <span id="qTopicBadge" class="text-xs text-slate-500"></span>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer select-none">
+              <input id="doubtCheckbox" type="checkbox" onchange="toggleDoubt()" class="w-4 h-4 accent-amber-500" />
+              Ragu-ragu
+            </label>
+          </div>
+
+          <div id="qText" class="text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line mb-5 font-medium"></div>
+          <div id="qOptions" class="space-y-2.5"></div>
+
+          <div class="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-200">
+            <button id="btnPrev" onclick="navigateQuestion(-1)" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 disabled:opacity-40">
+              ← Sebelumnya
+            </button>
+            <button id="btnNext" onclick="navigateQuestion(1)" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 hover:bg-blue-800 text-white">
+              Selanjutnya →
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Navigasi Nomor -->
+        <aside class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 h-fit">
+          <h3 class="font-bold text-sm text-slate-800 mb-3">Navigasi Nomor Soal</h3>
+          <div id="navGrid" class="grid grid-cols-5 gap-2 mb-4"></div>
+          <div class="text-[11px] text-slate-500 space-y-1 mb-4 border-t pt-3">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Sudah dijawab</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum dijawab</div>
+          </div>
+          <button onclick="confirmFinishExam()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm py-2.5 rounded-lg transition">
+            Selesai &amp; Lihat Hasil
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RESULT ==================== -->
+    <section id="viewResult" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Hasil Tryout &amp; Pembahasan</h2>
+            <p id="resultMeta" class="text-xs text-slate-500"></p>
+          </div>
+          <button onclick="backToHome()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg w-fit">
+            ← Kembali ke Beranda
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="bg-slate-50 border rounded-lg p-3 text-center">
+            <p class="text-xs text-slate-500 font-semibold">TWK</p>
+            <p id="resTWK" class="text-2xl font-black text-slate-800">0</p>
+          </div>
+          <div class="bg-slate-50 border rounded-lg p-3 text-center">
+            <p class="text-xs text-slate-500 font-semibold">TIU</p>
+            <p id="resTIU" class="text-2xl font-black text-slate-800">0</p>
+          </div>
+          <div class="bg-slate-50 border rounded-lg p-3 text-center">
+            <p class="text-xs text-slate-500 font-semibold">TKP</p>
+            <p id="resTKP" class="text-2xl font-black text-slate-800">0</p>
+          </div>
+          <div class="bg-blue-900 text-white rounded-lg p-3 text-center">
+            <p class="text-xs text-blue-200 font-semibold">TOTAL SKOR</p>
+            <p id="resTotal" class="text-2xl font-black text-amber-300">0</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-3 border-t">
+          <button onclick="renderReview('ALL')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 text-white">Semua Soal</button>
+          <button onclick="renderReview('WRONG')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200">Hanya Salah / Skor &lt; 5</button>
+          <button onclick="renderReview('TWK')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-700">TWK</button>
+          <button onclick="renderReview('TIU')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-700">TIU</button>
+          <button onclick="renderReview('TKP')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700">TKP</button>
+        </div>
+      </div>
+
+      <div id="reviewList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== BANK SOAL BAWAAN (UMUM) ====================
+    const DEFAULT_QUESTIONS = [
+      {
+        category: "TWK",
+        topic: "Integritas",
+        question: "Seorang pegawai di instansi pemerintah mendapati adanya selisih kecil pada laporan perjalanan dinas rekannya yang ternyata sengaja dinaikkan nominalnya. Rekan tersebut beralasan bahwa semua orang di kantor biasa melakukannya. Sikap yang paling mencerminkan nilai integritas adalah...",
+        options: [
+          "Membiarkan hal tersebut karena nominalnya kecil dan tidak ingin merusak hubungan kerja.",
+          "Menegur secara pribadi dan melaporkannya sesuai mekanisme pengawasan internal yang berlaku.",
+          "Mengikuti cara yang sama agar terlihat kompak dengan rekan kerja lainnya.",
+          "Menyebarkan informasi tersebut di grup media sosial agar menjadi pelajaran bagi semua orang.",
+          "Meminta bagian dari selisih tersebut agar mau menutup mulut."
+        ],
+        answerIndex: 1,
+        explanation: "Integritas menuntut kejujuran dan konsistensi terhadap aturan tanpa memandang besar kecilnya pelanggaran. Menegur secara pribadi dan melaporkan melalui jalur resmi internal adalah langkah profesional dan beretika."
+      },
+      {
+        category: "TWK",
+        topic: "Nasionalisme",
+        question: "Dalam sebuah diskusi publik di ruang digital, muncul narasi yang mempertanyakan pentingnya keberagaman suku dan agama dalam pembangunan nasional. Tindakan yang paling mencerminkan pengamalan Bhinneka Tunggal Ika dan nasionalisme adalah...",
+        options: [
+          "Membalas dengan komentar kasar agar pihak tersebut merasa jera.",
+          "Mengajak berdiskusi secara santun dengan menampilkan fakta sejarah dan manfaat persatuan.",
+          "Membagikan ulang unggahan tersebut disertai ajakan untuk memboikot daerah asalnya.",
+          "Bersikap acuh tak acuh karena merasa isu tersebut bukan urusan pribadi.",
+          "Menyalahkan pemerintah karena tidak memblokir seluruh media sosial."
+        ],
+        answerIndex: 1,
+        explanation: "Nasionalisme di era digital diwujudkan dengan menjaga persatuan secara bermartabat, mengedepankan dialog rasional, dan melawan narasi perpecahan tanpa ikut menyebarkan kebencian."
+      },
+      {
+        category: "TIU",
+        topic: "Penalaran Induktif",
+        question: "Perhatikan pengamatan berikut:\n- Ketika harga bahan bakar naik 10%, biaya distribusi bahan pokok di kota A naik 8%.\n- Ketika harga bahan bakar naik 15%, biaya distribusi bahan pokok di kota B naik 12%.\n- Ketika harga bahan bakar stabil, biaya distribusi di kota C tidak berubah.\n\nGeneralisasi yang paling berpeluang benar berdasarkan data di atas adalah...",
+        options: [
+          "Biaya distribusi bahan pokok selalu sama dengan harga bahan bakar.",
+          "Kenaikan harga bahan bakar cenderung mendorong kenaikan biaya distribusi bahan pokok.",
+          "Penurunan harga bahan bakar pasti menyebabkan harga bahan pokok turun separuhnya.",
+          "Kota C tidak memiliki kendaraan pengangkut bahan pokok.",
+          "Biaya distribusi hanya dipengaruhi oleh jumlah penduduk suatu kota."
+        ],
+        answerIndex: 1,
+        explanation: "Penalaran induktif menarik pola umum dari beberapa contoh spesifik. Ketiga data menunjukkan korelasi searah: saat BBM naik biaya distribusi naik, saat stabil biaya distribusi tetap."
+      },
+      {
+        category: "TIU",
+        topic: "Silogisme",
+        question: "Semua peserta yang lolos verifikasi administrasi berhak mengikuti ujian CAT. Sebagian peserta yang berhak mengikuti ujian CAT lupa membawa kartu peserta. Kesimpulan yang paling tepat adalah...",
+        options: [
+          "Semua peserta yang lolos verifikasi lupa membawa kartu peserta.",
+          "Sebagian peserta yang berhak mengikuti ujian CAT tidak lupa membawa kartu peserta.",
+          "Tidak ada peserta yang lolos verifikasi yang membawa kartu peserta.",
+          "Semua yang lupa membawa kartu peserta tidak lolos verifikasi.",
+          "Sebagian yang tidak lolos verifikasi tetap mengikuti ujian CAT."
+        ],
+        answerIndex: 1,
+        explanation: "Karena hanya sebagian yang lupa membawa kartu peserta, maka secara logis terdapat sebagian lainnya yang tidak lupa membawa kartu peserta."
+      },
+      {
+        category: "TIU",
+        topic: "Deret Angka",
+        question: "Tentukan bilangan selanjutnya dari deret berikut: 4, 7, 13, 25, 49, ...",
+        options: ["85", "91", "97", "98", "101"],
+        answerIndex: 2,
+        explanation: "Pola selisih berlipat dua: +3, +6, +12, +24, sehingga selanjutnya +48. Jadi 49 + 48 = 97."
+      },
+      {
+        category: "TKP",
+        topic: "Adaptasi TIK",
+        question: "Instansi tempat Anda bekerja baru saja mengganti sistem pengarsipan manual menjadi aplikasi berbasis cloud. Beberapa rekan senior terlihat kesulitan dan mengeluhkan sistem baru tersebut. Sikap Anda adalah...",
+        options: [
+          "Tetap menggunakan sistem manual agar tidak terjadi kesalahan kerja.",
+          "Mempelajari sistem baru tersebut dengan cepat dan menawarkan bantuan tutorial kepada rekan yang kesulitan.",
+          "Meminta atasan membatalkan penggunaan sistem baru karena menghambat pekerjaan.",
+          "Fokus menyelesaikan pekerjaan sendiri karena merasa bukan tugas saya mengajari orang lain.",
+          "Mengeluhkan hal yang sama agar dianggap sejalan dengan rekan senior."
+        ],
+        tkpScores: [1, 5, 1, 3, 2],
+        explanation: "Aspek Adaptasi TIK menekankan kesiapan mengikuti perubahan teknologi sekaligus kolaborasi. Opsi B memperoleh skor tertinggi (5) karena proaktif belajar dan membantu tim."
+      },
+      {
+        category: "TKP",
+        topic: "Pelayanan Publik",
+        question: "Saat antrean layanan sedang padat, seorang warga datang dengan nada tinggi karena berkasnya dinyatakan belum lengkap dan harus kembali lagi besok. Tindakan terbaik yang Anda lakukan adalah...",
+        options: [
+          "Ikut meninggikan suara agar warga tersebut menghormati aturan antrean.",
+          "Mendengarkan keluhannya dengan tenang, meminta maaf atas ketidaknyamanannya, lalu menjelaskan kekurangan berkas dengan jelas dan ramah.",
+          "Menyuruhnya segera pergi agar tidak mengganggu antrean lain.",
+          "Meloloskan berkas tersebut meskipun belum lengkap agar tidak terjadi keributan.",
+          "Membiarkannya menunggu di pojok ruangan tanpa penjelasan."
+        ],
+        tkpScores: [1, 5, 2, 1, 2],
+        explanation: "Pelayanan publik menuntut empati, ketenangan, dan kepatuhan pada SOP. Opsi B mendapatkan skor 5 karena tetap ramah, solutif, namun tidak melanggar aturan."
+      }
+    ];
+
+    // ==================== STATE ====================
+    let questionBank = [];
+    let currentSession = [];
+    let userAnswers = [];
+    let userDoubts = [];
+    let currentIdx = 0;
+    let currentMode = 'ALL';
+    let timerInterval = null;
+    let secondsLeft = 0;
+
+    // ==================== INIT ====================
+    function init() {
+      const savedBank = localStorage.getItem('skd2026_bank');
+      questionBank = savedBank ? JSON.parse(savedBank) : [...DEFAULT_QUESTIONS];
+      updateBankCount();
+      loadApiKeyStatus();
+      renderHistory();
+    }
+
+    function updateBankCount() {
+      document.getElementById('bankCount').textContent = questionBank.length;
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) return alert('Masukkan API Key terlebih dahulu.');
+      localStorage.setItem('skd2026_gemini_key', val);
+      document.getElementById('apiKeyInput').value = '';
+      loadApiKeyStatus();
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem('skd2026_gemini_key');
+      loadApiKeyStatus();
+    }
+
+    function loadApiKeyStatus() {
+      const key = localStorage.getItem('skd2026_gemini_key');
+      const el = document.getElementById('apiStatus');
+      if (key) {
+        el.textContent = `Aktif (••••${key.slice(-4)})`;
+        el.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 w-fit';
+      } else {
+        el.textContent = 'Belum diatur';
+        el.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 w-fit';
+      }
+    }
+
+    function resetQuestionBank() {
+      if (!confirm('Kembalikan bank soal ke soal bawaan? Semua soal hasil generate AI akan terhapus.')) return;
+      questionBank = [...DEFAULT_QUESTIONS];
+      localStorage.setItem('skd2026_bank', JSON.stringify(questionBank));
+      updateBankCount();
+      alert('Bank soal berhasil direset.');
+    }
+
+    // ==================== GENERATE SOAL VIA GEMINI API ====================
+    async function generateQuestionsAI() {
+      const apiKey = localStorage.getItem('skd2026_gemini_key');
+      if (!apiKey) {
+        alert('Masukkan dan simpan Google Gemini API Key terlebih dahulu di kotak atas.');
+        return;
+      }
+
+      const mode = document.getElementById('genCategory').value;
+      const btn = document.getElementById('btnGenerate');
+      const status = document.getElementById('genStatus');
+
+      let instruction = '';
+      if (mode === 'MIX') {
+        instruction = 'Buat 15 soal SKD CPNS 2026: 5 TWK, 5 TIU, 5 TKP.';
+      } else {
+        instruction = `Buat 10 soal SKD CPNS 2026 khusus kategori ${mode}.`;
+      }
+
+      const prompt = `Kamu adalah pembuat soal SKD CPNS Indonesia sesuai KepmenPANRB 674 Tahun 2026.
+${instruction}
+ATURAN WAJIB:
+1. Semua soal bersifat UMUM untuk seluruh pelamar CPNS. JANGAN menyebut jabatan spesifik (seperti pranata laboratorium, guru, dll.) atau nama instansi spesifik.
+2. Untuk TWK: fokus kasus nasionalisme, integritas, bela negara, pilar negara, dan Bahasa Indonesia.
+3. Untuk TIU: wajib mencakup penalaran induktif (jangan pakai analogi kata), silogisme, analitis, deret angka, atau soal cerita numerik.
+4. Untuk TKP: fokus pelayanan publik, jejaring kerja, sosial budaya, profesionalisme, anti-radikalisme, dan adaptasi TIK. Berikan array "tkpScores" berisi 5 angka unik bernilai 1 sampai 5.
+5. Kembalikan HANYA JSON array valid tanpa markdown, dengan struktur setiap objek:
+TWK/TIU: {"category":"TWK"|"TIU","topic":"string","question":"string","options":["A","B","C","D","E"],"answerIndex":0,"explanation":"string"}
+TKP: {"category":"TKP","topic":"string","question":"string","options":["A","B","C","D","E"],"tkpScores":[1,2,3,4,5],"explanation":"string"}`;
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      status.textContent = 'Sedang menghubungi Gemini API dan menyusun soal baru...';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const newQuestions = JSON.parse(text);
+
+        if (!Array.isArray(newQuestions) || newQuestions.length === 0) {
+          throw new Error('Format JSON dari AI tidak sesuai.');
+        }
+
+        questionBank = [...questionBank, ...newQuestions];
+        localStorage.setItem('skd2026_bank', JSON.stringify(questionBank));
+        updateBankCount();
+        status.textContent = `✅ Berhasil menambahkan ${newQuestions.length} soal baru! Total bank soal sekarang: ${questionBank.length}.`;
+      } catch (err) {
+        status.textContent = `❌ Gagal generate soal: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    // ==================== UJIAN & TIMER ====================
+    function startExam(mode) {
+      currentMode = mode;
+      let pool = mode === 'ALL' ? [...questionBank] : questionBank.filter(q => q.category === mode);
+      if (pool.length === 0) {
+        alert(`Belum ada soal untuk kategori ${mode}. Silakan generate soal baru terlebih dahulu.`);
+        return;
+      }
+
+      // Acak urutan soal
+      currentSession = pool.sort(() => Math.random() - 0.5);
+      userAnswers = new Array(currentSession.length).fill(null);
+      userDoubts = new Array(currentSession.length).fill(false);
+      currentIdx = 0;
+
+      // Timer proporsional (~55 detik per soal seperti rasio 100 menit / 110 soal)
+      secondsLeft = currentSession.length * 55;
+      startTimer();
+
+      document.getElementById('viewHome').classList.add('hidden');
+      document.getElementById('viewResult').classList.add('hidden');
+      document.getElementById('viewExam').classList.remove('hidden');
+      document.getElementById('examTimerBox').classList.remove('hidden');
+      document.getElementById('examTimerBox').classList.add('flex');
+
+      renderNavGrid();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerDisplay();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          alert('Waktu ujian habis! Jawabanmu akan dinilai otomatis.');
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      const el = document.getElementById('timerDisplay');
+      el.textContent = `${m}:${s}`;
+      el.className = secondsLeft < 180
+        ? 'font-mono font-bold text-lg text-rose-400 animate-pulse'
+        : 'font-mono font-bold text-lg text-amber-300';
+    }
+
+    function renderQuestion() {
+      const q = currentSession[currentIdx];
+      document.getElementById('qNumberBadge').textContent = `Soal ${currentIdx + 1} / ${currentSession.length}`;
+      document.getElementById('qCategoryBadge').textContent = q.category;
+      document.getElementById('qTopicBadge').textContent = q.topic || '';
+      document.getElementById('qText').textContent = q.question;
+      document.getElementById('doubtCheckbox').checked = userDoubts[currentIdx];
+
+      const labels = ['A', 'B', 'C', 'D', 'E'];
+      const optBox = document.getElementById('qOptions');
+      optBox.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const selected = userAnswers[currentIdx] === i;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-3.5 rounded-lg border text-sm flex items-start gap-3 transition ${
+          selected
+            ? 'border-blue-700 bg-blue-50 text-blue-950 font-semibold'
+            : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+        }`;
+        btn.onclick = () => selectAnswer(i);
+        btn.innerHTML = `<span class="font-bold shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs ${
+          selected ? 'bg-blue-700 text-white' : 'bg-slate-200 text-slate-700'
+        }">${labels[i]}</span><span>${opt}</span>`;
+        optBox.appendChild(btn);
+      });
+
+      document.getElementById('btnPrev').disabled = currentIdx === 0;
+      document.getElementById('btnNext').textContent = currentIdx === currentSession.length - 1 ? 'Cek / Selesai' : 'Selanjutnya →';
+      renderNavGrid();
+    }
+
+    function selectAnswer(optIdx) {
+      userAnswers[currentIdx] = optIdx;
+      renderQuestion();
+    }
+
+    function toggleDoubt() {
+      userDoubts[currentIdx] = document.getElementById('doubtCheckbox').checked;
+      renderNavGrid();
+    }
+
+    function navigateQuestion(step) {
+      if (step === 1 && currentIdx === currentSession.length - 1) {
+        confirmFinishExam();
+        return;
+      }
+      currentIdx = Math.max(0, Math.min(currentSession.length - 1, currentIdx + step));
+      renderQuestion();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = '';
+      currentSession.forEach((_, i) => {
+        const btn = document.createElement('button');
+        let color = 'bg-slate-200 text-slate-700';
+        if (userDoubts[i]) color = 'bg-amber-400 text-amber-950';
+        else if (userAnswers[i] !== null) color = 'bg-emerald-500 text-white';
+
+        const ring = i === currentIdx ? 'ring-2 ring-blue-700 ring-offset-1' : '';
+        btn.className = `nav-btn h-9 rounded-lg text-xs font-bold ${color} ${ring}`;
+        btn.textContent = i + 1;
+        btn.onclick = () => { currentIdx = i; renderQuestion(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function confirmFinishExam() {
+      const unanswered = userAnswers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengakhiri ujian?`
+        : 'Yakin ingin mengakhiri ujian dan melihat hasil?';
+      if (confirm(msg)) finishExam();
+    }
+
+    // ==================== PENILAIAN & PEMBAHASAN ====================
+    function finishExam() {
+      clearInterval(timerInterval);
+      document.getElementById('examTimerBox').classList.add('hidden');
+      document.getElementById('examTimerBox').classList.remove('flex');
+
+      let twk = 0, tiu = 0, tkp = 0;
+      currentSession.forEach((q, i) => {
+        const ans = userAnswers[i];
+        if (ans === null) return;
+        if (q.category === 'TWK' && ans === q.answerIndex) twk += 5;
+        else if (q.category === 'TIU' && ans === q.answerIndex) tiu += 5;
+        else if (q.category === 'TKP' && Array.isArray(q.tkpScores)) tkp += (q.tkpScores[ans] || 0);
+      });
+      const total = twk + tiu + tkp;
+
+      document.getElementById('resTWK').textContent = twk;
+      document.getElementById('resTIU').textContent = tiu;
+      document.getElementById('resTKP').textContent = tkp;
+      document.getElementById('resTotal').textContent = total;
+      document.getElementById('resultMeta').textContent = `Mode: ${currentMode} • Jumlah Soal: ${currentSession.length} • ${new Date().toLocaleString('id-ID')}`;
+
+      saveHistory({ date: new Date().toLocaleDateString('id-ID'), mode: currentMode, twk, tiu, tkp, total });
+
+      document.getElementById('viewExam').classList.add('hidden');
+      document.getElementById('viewResult').classList.remove('hidden');
+      renderReview('ALL');
+    }
+
+    function renderReview(filter) {
+      const list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D', 'E'];
+
+      currentSession.forEach((q, i) => {
+        const ans = userAnswers[i];
+        let isCorrect = false;
+        let scoreGot = 0;
+
+        if (q.category === 'TKP') {
+          scoreGot = ans !== null && q.tkpScores ? q.tkpScores[ans] : 0;
+          isCorrect = scoreGot === 5;
+        } else {
+          isCorrect = ans === q.answerIndex;
+          scoreGot = isCorrect ? 5 : 0;
+        }
+
+        if (filter === 'WRONG' && isCorrect) return;
+        if (['TWK', 'TIU', 'TKP'].includes(filter) && q.category !== filter) return;
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-xl shadow-sm border-l-4 ${isCorrect ? 'border-emerald-500' : 'border-rose-500'} p-5`;
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          const isUser = ans === idx;
+          let badge = '';
+          let cls = 'text-slate-600';
+
+          if (q.category === 'TKP') {
+            const pts = q.tkpScores ? q.tkpScores[idx] : 0;
+            if (pts === 5) cls = 'text-emerald-700 font-semibold';
+            badge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 ml-1">${pts} poin</span>`;
+          } else {
+            if (idx === q.answerIndex) {
+              cls = 'text-emerald-700 font-semibold';
+              badge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 ml-1">Kunci</span>`;
+            } else if (isUser && idx !== q.answerIndex) {
+              cls = 'text-rose-700 font-semibold';
+              badge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 ml-1">Jawabanmu</span>`;
+            }
+          }
+          if (isUser && q.category === 'TKP') {
+            badge += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 ml-1">Jawabanmu</span>`;
+          }
+
+          return `<div class="text-xs sm:text-sm ${cls}"><strong>${labels[idx]}.</strong> ${opt} ${badge}</div>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Soal ${i + 1} • ${q.category}${q.topic ? ' (' + q.topic + ')' : ''}</span>
+            <span class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-600'}">Skor: ${scoreGot}</span>
+          </div>
+          <p class="text-sm text-slate-800 whitespace-pre-line mb-3 font-medium">${q.question}</p>
+          <div class="space-y-1.5 mb-3">${optionsHtml}</div>
+          <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs sm:text-sm text-blue-950">
+            <strong>Pembahasan:</strong> ${q.explanation}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      if (!list.innerHTML) {
+        list.innerHTML = '<div class="bg-white rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada soal pada filter ini.</div>';
+      }
+    }
+
+    function backToHome() {
+      document.getElementById('viewResult').classList.add('hidden');
+      document.getElementById('viewHome').classList.remove('hidden');
+      renderHistory();
+    }
+
+    function saveHistory(entry) {
+      const list = JSON.parse(localStorage.getItem('skd2026_history') || '[]');
+      list.unshift(entry);
+      localStorage.setItem('skd2026_history', JSON.stringify(list.slice(0, 10)));
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem('skd2026_history') || '[]');
+      const card = document.getElementById('historyCard');
+      const summary = document.getElementById('historySummary');
+      if (list.length === 0) {
+        card.classList.add('hidden');
+        summary.textContent = 'Belum ada riwayat tryout.';
+        return;
+      }
+      summary.textContent = `${list.length} sesi tersimpan. Skor terakhir: ${list[0].total}.`;
+      card.classList.remove('hidden');
+      document.getElementById('historyTableBody').innerHTML = list.map(h => `
+        <tr>
+          <td class="px-3 py-2 text-xs">${h.date}</td>
+          <td class="px-3 py-2 text-xs font-semibold">${h.mode}</td>
+          <td class="px-3 py-2 text-xs">${h.twk}</td>
+          <td class="px-3 py-2 text-xs">${h.tiu}</td>
+          <td class="px-3 py-2 text-xs">${h.tkp}</td>
+          <td class="px-3 py-2 text-xs font-bold text-blue-800">${h.total}</td>
+        </tr>
+      `).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>
