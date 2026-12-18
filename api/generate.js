@@ -8,18 +8,12 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'GEMINI_API_KEY belum diatur di Environment Variables Vercel.' });
   }
 
-  // Daftar model yang akan dicoba secara berurutan jika salah satu sedang penuh
-  const models = [
-    'gemini-3.5-flash-lite',
-    'gemini-2.5-flash-lite',
-    'gemini-2.0-flash'
-  ];
-
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+  const maxRetries = 3;
   let lastError = null;
 
-  for (const model of models) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -32,19 +26,23 @@ module.exports = async function handler(req, res) {
         return res.status(200).json(data);
       }
 
-      // Jika sedang high demand / overload (503 atau 429), lanjut ke model berikutnya
-      if (response.status === 503 || response.status === 429) {
+      // Jika sibuk (503) atau kena limit sesaat (429), tunggu sebentar lalu coba lagi
+      if ((response.status === 503 || response.status === 429) && attempt < maxRetries) {
         lastError = data;
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
         continue;
       }
 
       return res.status(response.status).json(data);
     } catch (err) {
       lastError = { error: err.message };
+      if (attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
     }
   }
 
   return res.status(503).json(
-    lastError || { error: 'Semua model sedang sibuk. Silakan coba lagi beberapa saat lagi.' }
+    lastError || { error: 'Server AI sedang sibuk. Silakan coba lagi beberapa saat lagi.' }
   );
 };
