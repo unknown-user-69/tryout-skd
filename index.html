@@ -808,16 +808,20 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
       progressWrap.classList.remove('hidden');
 
       let batches = [];
-      if (count === 110) {
+    if (count === 110) {
         batches = [
-          { cat: 'TWK', n: 15 },
-          { cat: 'TWK', n: 15 },
-          { cat: 'TIU', n: 15 },
+          { cat: 'TWK', n: 10 },
+          { cat: 'TWK', n: 10 },
+          { cat: 'TWK', n: 10 },
           { cat: 'TIU', n: 10 },
           { cat: 'TIU', n: 10 },
-          { cat: 'TKP', n: 15 },
-          { cat: 'TKP', n: 15 },
-          { cat: 'TKP', n: 15 }
+          { cat: 'TIU', n: 10 },
+          { cat: 'TIU', n: 5 },
+          { cat: 'TKP', n: 10 },
+          { cat: 'TKP', n: 10 },
+          { cat: 'TKP', n: 10 },
+          { cat: 'TKP', n: 10 },
+          { cat: 'TKP', n: 5 }
         ];
       } else {
         batches = [{ cat: category, n: count }];
