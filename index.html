@@ -263,4 +263,975 @@
           </div>
           <div>
             <label class="block font-semibold text-emerald-700 mb-1">Jml TKP</label>
-            <input id="cfg-count-tkp" type="number" min="1" class="w-
+            <input id="cfg-count-tkp" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-blue-700 mb-1">PG TWK</label>
+            <input id="cfg-pg-twk" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block font-semibold text-indigo-700 mb-1">PG TIU</label>
+            <input id="cfg-pg-tiu" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block font-semibold text-emerald-700 mb-1">PG TKP</label>
+            <input id="cfg-pg-tkp" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Skor TWK</label>
+            <input id="cfg-score-twk" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Skor TIU</label>
+            <input id="cfg-score-tiu" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">TKP Min</label>
+            <input id="cfg-tkp-min" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">TKP Max</label>
+            <input id="cfg-tkp-max" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Topik / Kisi-kisi TWK</label>
+            <input id="cfg-topics-twk" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Topik / Kisi-kisi TIU</label>
+            <input id="cfg-topics-tiu" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Topik / Kisi-kisi TKP</label>
+            <input id="cfg-topics-tkp" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="resetConfigToDefault()" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold">
+            Reset Default
+          </button>
+          <button onclick="closeConfigModal()" class="flex-1 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold">
+            Batal
+          </button>
+          <button onclick="saveConfigFromModal()" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm">
+            Simpan Aturan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Generate Soal AI -->
+  <div id="modal-generate" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900">⚡ Generate Soal Baru (AI)</h3>
+        <button onclick="closeGenerateModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="text-xs text-slate-600">
+            <div class="font-bold text-slate-800" id="gen-config-label">SKD 2026 • 110 Soal</div>
+            <div id="gen-config-sub">TWK 30 • TIU 35 • TKP 45</div>
+          </div>
+          <button onclick="closeGenerateModal(); openConfigModal();" class="text-xs font-semibold text-blue-600 hover:underline shrink-0">
+            Ubah Aturan
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Soal</label>
+          <select id="gen-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Campuran (TWK, TIU, TKP)</option>
+            <option value="TWK">TWK (Wawasan Kebangsaan)</option>
+            <option value="TIU">TIU (Intelegensia Umum)</option>
+            <option value="TKP">TKP (Karakteristik Pribadi)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Soal per Generate</label>
+          <select id="gen-count" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="FULL" selected id="opt-gen-full">🔥 Paket Lengkap 110 Soal (30 TWK, 35 TIU, 45 TKP)</option>
+            <option value="10">10 Soal (Cepat)</option>
+            <option value="15">15 Soal</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Penyimpanan</label>
+          <select id="gen-mode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="append" selected>Tampung & Tambahkan ke Bank Soal (Aman)</option>
+            <option value="replace">Ganti seluruh Bank Soal</option>
+          </select>
+        </div>
+
+        <div id="gen-status" class="hidden text-xs p-3 rounded-xl bg-blue-50 text-blue-800 border border-blue-200"></div>
+
+        <div id="gen-progress-wrap" class="hidden space-y-1.5">
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="gen-progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="gen-progress-text" class="text-[11px] font-semibold text-slate-600 text-right">0 / 110 soal</div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="closeGenerateModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 font-semibold text-sm text-slate-700 hover:bg-slate-50">
+            Batal
+          </button>
+          <button id="btn-do-generate" onclick="generateQuestionsAI()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-sm text-white shadow-sm">
+            Generate Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Selesai Ujian -->
+  <div id="modal-finish" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+        ⚠️
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-slate-900">Akhiri Ujian?</h3>
+        <p id="modal-finish-msg" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          Yakin ingin mengakhiri ujian dan melihat hasil skor?
+        </p>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeFinishModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 font-semibold text-sm text-slate-700 hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button onclick="confirmAndFinish()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-semibold text-sm text-white shadow-sm transition">
+          Ya, Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_CONFIG = 'skd_dynamic_config';
+    const STORAGE_KEY_BANK = 'skd_2026_bank';
+    const STORAGE_KEY_HISTORY = 'skd_2026_history';
+
+    const DEFAULT_CONFIG = {
+      year: 2026,
+      regulation: 'Standar KepmenPANRB 674/2026',
+      durationMinutes: 100,
+      counts: { TWK: 30, TIU: 35, TKP: 45 },
+      passingGrade: { TWK: 65, TIU: 80, TKP: 166 },
+      scoring: { twkCorrect: 5, tiuCorrect: 5, tkpMin: 1, tkpMax: 5 },
+      topics: {
+        TWK: 'Nasionalisme, Integritas, Bela Negara, Pilar Negara, Bahasa Negara',
+        TIU: 'Verbal/Analogi, Numerik/Deret/Kuantitatif, Figural/Penalaran Induktif',
+        TKP: 'Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, Anti Radikalisme'
+      }
+    };
+
+    function cloneConfig(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let SKD_CONFIG = cloneConfig(DEFAULT_CONFIG);
+
+    const DEFAULT_QUESTIONS = [
+      {
+        category: "TWK",
+        topic: "Nasionalisme",
+        question: "Di era digital, maraknya hoaks dan ujaran kebencian yang mengatasnamakan suku atau golongan dapat mengancam persatuan bangsa. Sikap yang paling mencerminkan pengamalan nilai nasionalisme dalam kehidupan sehari-hari adalah...",
+        options: [
+          "Menutup akun media sosial agar tidak terpapar isu perpecahan",
+          "Menyaring informasi sebelum membagikan serta aktif mempromosikan narasi pemersatu bangsa",
+          "Membalas komentar negatif dengan argumen keras demi membela daerah asal",
+          "Hanya membaca berita dari satu sumber lokal yang sejalan dengan pendapat pribadi",
+          "Membiarkan penyebaran informasi keliru karena bukan merupakan tanggung jawab pribadi"
+        ],
+        answer: 1,
+        explanation: "Nasionalisme di era digital diwujudkan melalui literasi digital, verifikasi informasi, dan upaya aktif menjaga persatuan serta kebhinekaan di ruang publik."
+      },
+      {
+        category: "TWK",
+        topic: "Integritas",
+        question: "Seorang pegawai menemukan ketidaksesuaian laporan anggaran pada kegiatan kantor yang dipimpin oleh atasannya sendiri. Atasan meminta agar laporan tersebut tetap ditandatangani demi kelancaran pencairan dana. Tindakan yang paling tepat sesuai nilai integritas adalah...",
+        options: [
+          "Menandatangani laporan tersebut agar hubungan kerja tetap harmonis",
+          "Menolak menandatangani dan melaporkan secara objektif melalui mekanisme pengawasan yang berlaku",
+          "Meminta rekan kerja lain untuk menandatangani laporan tersebut",
+          "Diam saja dan membiarkan tim audit menemukan kesalahan di kemudian hari",
+          "Menandatangani laporan dengan catatan lisan bahwa atasan yang bertanggung jawab"
+        ],
+        answer: 1,
+        explanation: "Integritas menuntut kesesuaian antara hati nurani, aturan, dan tindakan. Menolak penyimpangan dan menggunakan saluran pelaporan resmi adalah bentuk integritas profesional."
+      },
+      {
+        category: "TIU",
+        topic: "Penalaran Induktif / Analogi",
+        question: "Semua perangkat yang terhubung ke jaringan lokal kantor wajib menggunakan kata sandi kuat. Sebagian alat di ruang rapat terhubung ke jaringan lokal kantor. Kesimpulan yang paling tepat adalah...",
+        options: [
+          "Semua alat di ruang rapat wajib menggunakan kata sandi kuat",
+          "Sebagian alat di ruang rapat wajib menggunakan kata sandi kuat",
+          "Tidak ada alat di ruang rapat yang menggunakan kata sandi kuat",
+          "Semua perangkat berkekuatan kata sandi kuat berada di ruang rapat",
+          "Alat di ruang rapat tidak memerlukan jaringan lokal"
+        ],
+        answer: 1,
+        explanation: "Premis 1: Semua A wajib B. Premis 2: Sebagian C adalah A. Maka kesimpulan sahnya adalah sebagian C wajib B."
+      },
+      {
+        category: "TIU",
+        topic: "Deret & Pola Bilangan",
+        question: "Perhatikan barisan bilangan berikut: 4, 7, 13, 25, 49, ... Bilangan selanjutnya yang tepat untuk melengkapi pola tersebut adalah...",
+        options: ["73", "85", "97", "98", "101"],
+        answer: 2,
+        explanation: "Polanya adalah penambahan yang selalu dikalikan 2: +3, +6, +12, +24, maka selanjutnya +48. Sehingga 49 + 48 = 97."
+      },
+      {
+        category: "TKP",
+        topic: "Pelayanan Publik",
+        question: "Saat antrean layanan sedang padat, seorang masyarakat datang dengan nada tinggi karena merasa proses administrasinya terlalu lama. Sikap Anda adalah...",
+        options: [
+          "Memintanya untuk tetap tenang dengan nada tegas agar tidak mengganggu antrean lain",
+          "Mendengarkan keluhannya dengan empati, meminta maaf atas ketidaknyamanan, dan segera menjelaskan estimasi serta solusi proses",
+          "Mengabaikan keluhannya dan tetap fokus melayani antrean sesuai urutan",
+          "Langsung mendahulukan berkasnya agar ia segera pergi dari ruang layanan",
+          "Meminta rekan lain untuk menghadapinya karena Anda sedang fokus bekerja"
+        ],
+        scores: [3, 5, 1, 2, 2],
+        explanation: "Pada TKP Pelayanan Publik, skor tertinggi (5) diberikan pada sikap empati, komunikasi tenang, permintaan maaf profesional, serta kejelasan informasi dan solusi tanpa melanggar aturan antrean."
+      },
+      {
+        category: "TKP",
+        topic: "Teknologi Informasi & Komunikasi",
+        question: "Instansi tempat Anda bekerja mulai beralih dari sistem pengarsipan kertas ke sistem digital berbasis cloud. Beberapa rekan kerja senior kesulitan beradaptasi. Yang Anda lakukan adalah...",
+        options: [
+          "Fokus menyelesaikan pekerjaan sendiri karena tugas tersebut bukan tanggung jawab Anda",
+          "Mengusulkan pelatihan singkat dan bersedia membantu rekan yang kesulitan secara bertahap",
+          "Melaporkan kepada atasan bahwa rekan senior menghambat digitalisasi",
+          "Mengerjakan seluruh tugas digital milik rekan senior agar cepat selesai",
+          "Tetap menggunakan cara manual agar rekan kerja tidak merasa tertinggal"
+        ],
+        scores: [2, 5, 1, 3, 1],
+        explanation: "Aspek TIK dan jejaring kerja menekankan adaptasi teknologi sekaligus kolaborasi aktif untuk mendorong kemajuan tim secara bersama-sama."
+      }
+    ];
+
+    let questions = [];
+    let examQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = {};
+    let doubtFlags = {};
+    let timerInterval = null;
+    let remainingSeconds = 100 * 60;
+
+    function loadConfig() {
+      const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          SKD_CONFIG = {
+            ...cloneConfig(DEFAULT_CONFIG),
+            ...parsed,
+            counts: { ...DEFAULT_CONFIG.counts, ...(parsed.counts || {}) },
+            passingGrade: { ...DEFAULT_CONFIG.passingGrade, ...(parsed.passingGrade || {}) },
+            scoring: { ...DEFAULT_CONFIG.scoring, ...(parsed.scoring || {}) },
+            topics: { ...DEFAULT_CONFIG.topics, ...(parsed.topics || {}) }
+          };
+        } catch {
+          SKD_CONFIG = cloneConfig(DEFAULT_CONFIG);
+        }
+      }
+      applyConfigToUI();
+    }
+
+    function applyConfigToUI() {
+      const totalSoal = SKD_CONFIG.counts.TWK + SKD_CONFIG.counts.TIU + SKD_CONFIG.counts.TKP;
+      document.title = `Tryout SKD CPNS ${SKD_CONFIG.year} - Interaktif AI`;
+      document.getElementById('header-title').textContent = `Tryout SKD CPNS ${SKD_CONFIG.year}`;
+      document.getElementById('header-subtitle').textContent = `${SKD_CONFIG.regulation} • TWK • TIU • TKP`;
+
+      document.getElementById('card-twk-count').textContent = `${SKD_CONFIG.counts.TWK} Soal`;
+      document.getElementById('card-twk-pg').innerHTML = `Passing Grade: <strong>${SKD_CONFIG.passingGrade.TWK}</strong> (Benar +${SKD_CONFIG.scoring.twkCorrect}, Salah 0)`;
+
+      document.getElementById('card-tiu-count').textContent = `${SKD_CONFIG.counts.TIU} Soal`;
+      document.getElementById('card-tiu-pg').innerHTML = `Passing Grade: <strong>${SKD_CONFIG.passingGrade.TIU}</strong> (Benar +${SKD_CONFIG.scoring.tiuCorrect}, Salah 0)`;
+
+      document.getElementById('card-tkp-count').textContent = `${SKD_CONFIG.counts.TKP} Soal`;
+      document.getElementById('card-tkp-pg').innerHTML = `Passing Grade: <strong>${SKD_CONFIG.passingGrade.TKP}</strong> (Skor ${SKD_CONFIG.scoring.tkpMin}–${SKD_CONFIG.scoring.tkpMax})`;
+
+      document.getElementById('gen-config-label').textContent = `SKD ${SKD_CONFIG.year} • ${totalSoal} Soal (${SKD_CONFIG.durationMinutes} mnt)`;
+      document.getElementById('gen-config-sub').textContent = `TWK ${SKD_CONFIG.counts.TWK} • TIU ${SKD_CONFIG.counts.TIU} • TKP ${SKD_CONFIG.counts.TKP}`;
+      document.getElementById('opt-gen-full').textContent = `🔥 Paket Lengkap ${totalSoal} Soal (${SKD_CONFIG.counts.TWK} TWK, ${SKD_CONFIG.counts.TIU} TIU, ${SKD_CONFIG.counts.TKP} TKP)`;
+    }
+
+    function openConfigModal() {
+      const autoStatus = document.getElementById('cfg-auto-status');
+      autoStatus.classList.add('hidden');
+      document.getElementById('cfg-year').value = SKD_CONFIG.year;
+      document.getElementById('cfg-regulation').value = SKD_CONFIG.regulation;
+      document.getElementById('cfg-duration').value = SKD_CONFIG.durationMinutes;
+      document.getElementById('cfg-count-twk').value = SKD_CONFIG.counts.TWK;
+      document.getElementById('cfg-count-tiu').value = SKD_CONFIG.counts.TIU;
+      document.getElementById('cfg-count-tkp').value = SKD_CONFIG.counts.TKP;
+      document.getElementById('cfg-pg-twk').value = SKD_CONFIG.passingGrade.TWK;
+      document.getElementById('cfg-pg-tiu').value = SKD_CONFIG.passingGrade.TIU;
+      document.getElementById('cfg-pg-tkp').value = SKD_CONFIG.passingGrade.TKP;
+      document.getElementById('cfg-score-twk').value = SKD_CONFIG.scoring.twkCorrect;
+      document.getElementById('cfg-score-tiu').value = SKD_CONFIG.scoring.tiuCorrect;
+      document.getElementById('cfg-tkp-min').value = SKD_CONFIG.scoring.tkpMin;
+      document.getElementById('cfg-tkp-max').value = SKD_CONFIG.scoring.tkpMax;
+      document.getElementById('cfg-topics-twk').value = SKD_CONFIG.topics.TWK;
+      document.getElementById('cfg-topics-tiu').value = SKD_CONFIG.topics.TIU;
+      document.getElementById('cfg-topics-tkp').value = SKD_CONFIG.topics.TKP;
+      document.getElementById('modal-config').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('modal-config').classList.add('hidden');
+    }
+
+    async function autoUpdateConfigFromAI() {
+      const btn = document.getElementById('btn-auto-config');
+      const statusBox = document.getElementById('cfg-auto-status');
+      const currentYear = new Date().getFullYear();
+
+      btn.disabled = true;
+      btn.textContent = 'Mencari...';
+      statusBox.className = 'text-[11px] p-2 rounded-lg bg-white border border-blue-200 text-blue-800';
+      statusBox.textContent = `Mencari regulasi & passing grade SKD CPNS terbaru (${currentYear}) melalui Google Search...`;
+      statusBox.classList.remove('hidden');
+
+      const prompt = `Cari peraturan resmi KepmenPANRB terbaru yang berlaku saat ini (tahun ${currentYear} atau yang paling baru) mengenai nilai ambang batas (passing grade), jumlah soal, durasi, bobot penilaian, dan kisi-kisi materi SKD CPNS (TWK, TIU, TKP).
+Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan format persis berikut:
+{
+  "year": ${currentYear},
+  "regulation": "nomor/nama KepmenPANRB terbaru",
+  "durationMinutes": 100,
+  "counts": { "TWK": 30, "TIU": 35, "TKP": 45 },
+  "passingGrade": { "TWK": 65, "TIU": 80, "TKP": 166 },
+  "scoring": { "twkCorrect": 5, "tiuCorrect": 5, "tkpMin": 1, "tkpMax": 5 },
+  "topics": {
+    "TWK": "daftar topik TWK dipisah koma",
+    "TIU": "daftar topik TIU dipisah koma",
+    "TKP": "daftar topik TKP dipisah koma"
+  }
+}`;
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            useSearch: true,
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2 }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || data.error || 'Gagal mencari aturan terbaru.');
+        }
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          throw new Error('Hasil pencarian tidak mengembalikan format JSON yang valid.');
+        }
+
+        const parsed = JSON.parse(jsonMatch[0]);
+
+        if (parsed.year) document.getElementById('cfg-year').value = parsed.year;
+        if (parsed.regulation) document.getElementById('cfg-regulation').value = parsed.regulation;
+        if (parsed.durationMinutes) document.getElementById('cfg-duration').value = parsed.durationMinutes;
+        if (parsed.counts?.TWK) document.getElementById('cfg-count-twk').value = parsed.counts.TWK;
+        if (parsed.counts?.TIU) document.getElementById('cfg-count-tiu').value = parsed.counts.TIU;
+        if (parsed.counts?.TKP) document.getElementById('cfg-count-tkp').value = parsed.counts.TKP;
+        if (parsed.passingGrade?.TWK !== undefined) document.getElementById('cfg-pg-twk').value = parsed.passingGrade.TWK;
+        if (parsed.passingGrade?.TIU !== undefined) document.getElementById('cfg-pg-tiu').value = parsed.passingGrade.TIU;
+        if (parsed.passingGrade?.TKP !== undefined) document.getElementById('cfg-pg-tkp').value = parsed.passingGrade.TKP;
+        if (parsed.scoring?.twkCorrect) document.getElementById('cfg-score-twk').value = parsed.scoring.twkCorrect;
+        if (parsed.scoring?.tiuCorrect) document.getElementById('cfg-score-tiu').value = parsed.scoring.tiuCorrect;
+        if (parsed.scoring?.tkpMin !== undefined) document.getElementById('cfg-tkp-min').value = parsed.scoring.tkpMin;
+        if (parsed.scoring?.tkpMax) document.getElementById('cfg-tkp-max').value = parsed.scoring.tkpMax;
+        if (parsed.topics?.TWK) document.getElementById('cfg-topics-twk').value = parsed.topics.TWK;
+        if (parsed.topics?.TIU) document.getElementById('cfg-topics-tiu').value = parsed.topics.TIU;
+        if (parsed.topics?.TKP) document.getElementById('cfg-topics-tkp').value = parsed.topics.TKP;
+
+        statusBox.className = 'text-[11px] p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800';
+        statusBox.textContent = 'Berhasil diperbarui dari Google Search! Silakan cek angkanya lalu klik "Simpan Aturan".';
+      } catch (err) {
+        statusBox.className = 'text-[11px] p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = `Gagal cek otomatis: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Cek & Update Otomatis';
+      }
+    }
+
+    function saveConfigFromModal() {
+      SKD_CONFIG = {
+        year: parseInt(document.getElementById('cfg-year').value, 10) || 2026,
+        regulation: document.getElementById('cfg-regulation').value.trim() || 'Standar SKD CPNS',
+        durationMinutes: Math.max(10, parseInt(document.getElementById('cfg-duration').value, 10) || 100),
+        counts: {
+          TWK: Math.max(1, parseInt(document.getElementById('cfg-count-twk').value, 10) || 30),
+          TIU: Math.max(1, parseInt(document.getElementById('cfg-count-tiu').value, 10) || 35),
+          TKP: Math.max(1, parseInt(document.getElementById('cfg-count-tkp').value, 10) || 45)
+        },
+        passingGrade: {
+          TWK: Math.max(0, parseInt(document.getElementById('cfg-pg-twk').value, 10) || 0),
+          TIU: Math.max(0, parseInt(document.getElementById('cfg-pg-tiu').value, 10) || 0),
+          TKP: Math.max(0, parseInt(document.getElementById('cfg-pg-tkp').value, 10) || 0)
+        },
+        scoring: {
+          twkCorrect: Math.max(1, parseInt(document.getElementById('cfg-score-twk').value, 10) || 5),
+          tiuCorrect: Math.max(1, parseInt(document.getElementById('cfg-score-tiu').value, 10) || 5),
+          tkpMin: Math.max(0, parseInt(document.getElementById('cfg-tkp-min').value, 10) || 1),
+          tkpMax: Math.max(1, parseInt(document.getElementById('cfg-tkp-max').value, 10) || 5)
+        },
+        topics: {
+          TWK: document.getElementById('cfg-topics-twk').value.trim() || DEFAULT_CONFIG.topics.TWK,
+          TIU: document.getElementById('cfg-topics-tiu').value.trim() || DEFAULT_CONFIG.topics.TIU,
+          TKP: document.getElementById('cfg-topics-tkp').value.trim() || DEFAULT_CONFIG.topics.TKP
+        }
+      };
+      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(SKD_CONFIG));
+      applyConfigToUI();
+      closeConfigModal();
+    }
+
+    function resetConfigToDefault() {
+      SKD_CONFIG = cloneConfig(DEFAULT_CONFIG);
+      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(SKD_CONFIG));
+      applyConfigToUI();
+      openConfigModal();
+    }
+
+    function initApp() {
+      loadConfig();
+      const savedBank = localStorage.getItem(STORAGE_KEY_BANK);
+      if (savedBank) {
+        try {
+          questions = JSON.parse(savedBank);
+        } catch {
+          questions = [...DEFAULT_QUESTIONS];
+        }
+      } else {
+        questions = [...DEFAULT_QUESTIONS];
+      }
+      updateBankSummary();
+      renderHistory();
+    }
+
+    function updateBankSummary() {
+      const twk = questions.filter(q => q.category === 'TWK').length;
+      const tiu = questions.filter(q => q.category === 'TIU').length;
+      const tkp = questions.filter(q => q.category === 'TKP').length;
+      document.getElementById('bank-summary').innerHTML =
+        `Total <strong>${questions.length} soal</strong> — TWK: <strong>${twk}</strong>, TIU: <strong>${tiu}</strong>, TKP: <strong>${tkp}</strong>`;
+    }
+
+    function resetToDefaultBank() {
+      if (!confirm('Kembalikan bank soal ke soal bawaan awal?')) return;
+      questions = [...DEFAULT_QUESTIONS];
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+      updateBankSummary();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+      if (history.length === 0) {
+        container.innerHTML = 'Belum ada riwayat tryout. Mulai latihan pertamamu sekarang!';
+        return;
+      }
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-4">Tanggal</th>
+                <th class="py-2 px-3">TWK</th>
+                <th class="py-2 px-3">TIU</th>
+                <th class="py-2 px-3">TKP</th>
+                <th class="py-2 px-3">Total</th>
+                <th class="py-2 pl-3">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${history.slice(0, 5).map(h => `
+                <tr>
+                  <td class="py-2.5 pr-4 text-slate-600">${h.date}</td>
+                  <td class="py-2.5 px-3 font-semibold">${h.twk}</td>
+                  <td class="py-2.5 px-3 font-semibold">${h.tiu}</td>
+                  <td class="py-2.5 px-3 font-semibold">${h.tkp}</td>
+                  <td class="py-2.5 px-3 font-bold text-slate-900">${h.total}</td>
+                  <td class="py-2.5 pl-3">
+                    <span class="px-2 py-0.5 rounded-full font-semibold ${h.passed ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                      ${h.passed ? 'LULUS PG' : 'BELUM LULUS'}
+                    </span>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function showView(viewId) {
+      ['view-home', 'view-exam', 'view-result'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+
+      const timerBox = document.getElementById('header-timer-box');
+      if (viewId === 'view-exam') {
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+      } else {
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToHome() {
+      clearInterval(timerInterval);
+      renderHistory();
+      showView('view-home');
+    }
+
+    function startExam() {
+      if (questions.length === 0) {
+        alert('Bank soal kosong. Silakan generate soal baru terlebih dahulu.');
+        return;
+      }
+
+      const twk = questions.filter(q => q.category === 'TWK').slice(0, SKD_CONFIG.counts.TWK);
+      const tiu = questions.filter(q => q.category === 'TIU').slice(0, SKD_CONFIG.counts.TIU);
+      const tkp = questions.filter(q => q.category === 'TKP').slice(0, SKD_CONFIG.counts.TKP);
+      examQuestions = [...twk, ...tiu, ...tkp];
+
+      const totalTarget = SKD_CONFIG.counts.TWK + SKD_CONFIG.counts.TIU + SKD_CONFIG.counts.TKP;
+      if (examQuestions.length === 0) {
+        examQuestions = questions.slice(0, totalTarget);
+      }
+
+      currentIndex = 0;
+      userAnswers = {};
+      doubtFlags = {};
+      remainingSeconds = SKD_CONFIG.durationMinutes * 60;
+      showView('view-exam');
+      renderQuestion();
+      renderGrid();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert('Waktu habis! Ujian akan diselesaikan secara otomatis. Soal yang belum dijawab tetap disimpan di Bank Soal.');
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(remainingSeconds / 60).toString().padStart(2, '0');
+      const s = (remainingSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = examQuestions[currentIndex];
+      document.getElementById('q-number').textContent = currentIndex + 1;
+      document.getElementById('q-total').textContent = examQuestions.length;
+      document.getElementById('q-category').textContent = q.category;
+      document.getElementById('q-topic').textContent = q.topic || 'Umum';
+      document.getElementById('q-text').textContent = q.question;
+
+      const catBadge = document.getElementById('q-category');
+      if (q.category === 'TWK') catBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800';
+      else if (q.category === 'TIU') catBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800';
+      else catBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800';
+
+      const labels = ['A', 'B', 'C', 'D', 'E'];
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        const selected = userAnswers[currentIndex] === idx;
+        return `
+          <button onclick="selectOption(${idx})" class="w-full text-left p-4 rounded-xl border transition flex items-start gap-3 ${
+            selected
+              ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600'
+              : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'
+          }">
+            <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold ${
+              selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+            }">${labels[idx]}</span>
+            <span class="text-sm text-slate-800 leading-relaxed pt-0.5">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      const isLast = currentIndex === examQuestions.length - 1;
+      document.getElementById('btn-next').classList.toggle('hidden', isLast);
+      document.getElementById('btn-finish').classList.toggle('hidden', !isLast);
+
+      const doubtBtn = document.getElementById('btn-doubt');
+      if (doubtFlags[currentIndex]) {
+        doubtBtn.className = 'px-4 py-2.5 rounded-xl bg-amber-400 border border-amber-500 font-semibold text-sm text-slate-900 shadow-sm';
+        doubtBtn.textContent = '✓ Ditandai Ragu-ragu';
+      } else {
+        doubtBtn.className = 'px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 font-semibold text-sm text-amber-800 shadow-sm';
+        doubtBtn.textContent = 'Ragu-ragu';
+      }
+    }
+
+    function selectOption(idx) {
+      userAnswers[currentIndex] = idx;
+      renderQuestion();
+      renderGrid();
+    }
+
+    function toggleDoubt() {
+      doubtFlags[currentIndex] = !doubtFlags[currentIndex];
+      renderQuestion();
+      renderGrid();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+        renderGrid();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < examQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        renderGrid();
+      }
+    }
+
+    function jumpTo(idx) {
+      currentIndex = idx;
+      renderQuestion();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('question-grid');
+      const answeredCount = Object.keys(userAnswers).length;
+      document.getElementById('answered-count').textContent = `${answeredCount}/${examQuestions.length} dijawab`;
+
+      grid.innerHTML = examQuestions.map((_, idx) => {
+        let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+        if (doubtFlags[idx]) cls = 'bg-amber-400 text-slate-900 border-amber-500';
+        else if (userAnswers[idx] !== undefined) cls = 'bg-blue-600 text-white border-blue-700';
+
+        const ring = idx === currentIndex ? 'ring-2 ring-slate-900 ring-offset-1' : '';
+        return `
+          <button onclick="jumpTo(${idx})" class="h-9 rounded-lg border text-xs font-bold transition ${cls} ${ring}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function confirmFinish() {
+      const unanswered = examQuestions.length - Object.keys(userAnswers).length;
+      const msg = unanswered > 0
+        ? `Masih ada <strong>${unanswered} soal</strong> yang belum dijawab (akan otomatis disimpan kembali di Bank Soal). Yakin ingin mengakhiri ujian sekarang?`
+        : 'Semua soal sudah dijawab. Yakin ingin mengakhiri ujian dan melihat hasil skor?';
+
+      document.getElementById('modal-finish-msg').innerHTML = msg;
+      document.getElementById('modal-finish').classList.remove('hidden');
+    }
+
+    function closeFinishModal() {
+      document.getElementById('modal-finish').classList.add('hidden');
+    }
+
+    function confirmAndFinish() {
+      closeFinishModal();
+      finishExam();
+    }
+
+    function finishExam() {
+      clearInterval(timerInterval);
+      let twk = 0, tiu = 0, tkp = 0;
+
+      examQuestions.forEach((q, idx) => {
+        const ans = userAnswers[idx];
+        if (ans === undefined) return;
+        if (q.category === 'TWK' && ans === q.answer) twk += SKD_CONFIG.scoring.twkCorrect;
+        else if (q.category === 'TIU' && ans === q.answer) tiu += SKD_CONFIG.scoring.tiuCorrect;
+        else if (q.category === 'TKP' && Array.isArray(q.scores)) tkp += (q.scores[ans] || 0);
+      });
+
+      const answeredQuestions = new Set(
+        examQuestions.filter((_, idx) => userAnswers[idx] !== undefined)
+      );
+      questions = questions.filter(q => !answeredQuestions.has(q));
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+      updateBankSummary();
+
+      const total = twk + tiu + tkp;
+      const pg = SKD_CONFIG.passingGrade;
+      const passed = twk >= pg.TWK && tiu >= pg.TIU && tkp >= pg.TKP;
+
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+      history.unshift({
+        date: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        twk, tiu, tkp, total, passed
+      });
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history.slice(0, 20)));
+
+      document.getElementById('result-status-text').innerHTML = passed
+        ? `Selamat! Skor kamu memenuhi seluruh ambang batas (Passing Grade SKD ${SKD_CONFIG.year}).`
+        : 'Terus berlatih! Beberapa kategori masih di bawah ambang batas SKD.';
+
+      document.getElementById('result-cards').innerHTML = `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-xs font-semibold text-slate-500">TWK (PG: ${pg.TWK})</div>
+          <div class="text-3xl font-bold text-slate-900 mt-1">${twk}</div>
+          <div class="text-xs font-semibold mt-1 ${twk >= pg.TWK ? 'text-emerald-600' : 'text-rose-600'}">${twk >= pg.TWK ? 'LULUS' : 'BELUM LULUS'}</div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-xs font-semibold text-slate-500">TIU (PG: ${pg.TIU})</div>
+          <div class="text-3xl font-bold text-slate-900 mt-1">${tiu}</div>
+          <div class="text-xs font-semibold mt-1 ${tiu >= pg.TIU ? 'text-emerald-600' : 'text-rose-600'}">${tiu >= pg.TIU ? 'LULUS' : 'BELUM LULUS'}</div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-xs font-semibold text-slate-500">TKP (PG: ${pg.TKP})</div>
+          <div class="text-3xl font-bold text-slate-900 mt-1">${tkp}</div>
+          <div class="text-xs font-semibold mt-1 ${tkp >= pg.TKP ? 'text-emerald-600' : 'text-rose-600'}">${tkp >= pg.TKP ? 'LULUS' : 'BELUM LULUS'}</div>
+        </div>
+        <div class="p-4 rounded-xl border ${passed ? 'border-emerald-200 bg-emerald-50' : 'border-blue-200 bg-blue-50'}">
+          <div class="text-xs font-semibold text-slate-600">TOTAL SKOR</div>
+          <div class="text-3xl font-bold text-slate-900 mt-1">${total}</div>
+          <div class="text-xs font-bold mt-1 ${passed ? 'text-emerald-700' : 'text-blue-700'}">${passed ? 'MEMENUHI PG' : 'LATIHAN LAGI'}</div>
+        </div>
+      `;
+
+      renderReview('ALL');
+      showView('view-result');
+    }
+
+    function renderReview(filter) {
+      const labels = ['A', 'B', 'C', 'D', 'E'];
+      const list = document.getElementById('review-list');
+
+      const filterBtns = document.getElementById('review-filters').querySelectorAll('button');
+      filterBtns.forEach(btn => {
+        const isMatch = (filter === 'ALL' && btn.textContent === 'Semua') || btn.textContent === filter;
+        btn.className = isMatch
+          ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+
+      const items = examQuestions
+        .map((q, idx) => ({ q, idx }))
+        .filter(item => filter === 'ALL' || item.q.category === filter);
+
+      list.innerHTML = items.map(({ q, idx }) => {
+        const userAns = userAnswers[idx];
+        const isTkp = q.category === 'TKP';
+        const isCorrect = !isTkp && userAns === q.answer;
+        const maxScore = q.category === 'TWK' ? SKD_CONFIG.scoring.twkCorrect : (q.category === 'TIU' ? SKD_CONFIG.scoring.tiuCorrect : SKD_CONFIG.scoring.tkpMax);
+        const scoreEarned = isTkp ? (userAns !== undefined ? (q.scores?.[userAns] || 0) : 0) : (isCorrect ? maxScore : 0);
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-200 text-slate-800">#${idx + 1}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-bold ${q.category === 'TWK' ? 'bg-blue-100 text-blue-800' : q.category === 'TIU' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${q.category}</span>
+                <span class="text-xs text-slate-500">${q.topic || ''}</span>
+              </div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded ${scoreEarned === maxScore ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                Skor: +${scoreEarned}
+              </span>
+            </div>
+            <p class="text-sm font-medium text-slate-900 whitespace-pre-line">${q.question}</p>
+            <div class="text-xs space-y-1">
+              ${q.options.map((opt, oIdx) => {
+                const isUser = userAns === oIdx;
+                const isBest = isTkp ? q.scores?.[oIdx] === SKD_CONFIG.scoring.tkpMax : q.answer === oIdx;
+                let cls = 'text-slate-600';
+                if (isBest) cls = 'text-emerald-700 font-semibold';
+                else if (isUser && !isBest) cls = 'text-rose-600 font-semibold';
+                const extra = isTkp ? ` [Poin ${q.scores?.[oIdx] || 0}]` : (isBest ? ' ✓ Kunci' : '');
+                return `<div class="${cls}">${labels[oIdx]}. ${opt}${isUser ? ' (Jawabanmu)' : ''}${extra}</div>`;
+              }).join('')}
+            </div>
+            <div class="mt-2 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation || 'Tidak ada pembahasan.'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGenerateModal() {
+      document.getElementById('gen-status').classList.add('hidden');
+      document.getElementById('gen-progress-wrap').classList.add('hidden');
+      document.getElementById('gen-progress-bar').style.width = '0%';
+      document.getElementById('modal-generate').classList.remove('hidden');
+    }
+
+    function closeGenerateModal() {
+      document.getElementById('modal-generate').classList.add('hidden');
+    }
+
+    function buildBatchesFromConfig() {
+      const result = [];
+      ['TWK', 'TIU', 'TKP'].forEach(cat => {
+        let remaining = SKD_CONFIG.counts[cat];
+        while (remaining > 0) {
+          const take = Math.min(10, remaining);
+          result.push({ cat, n: take });
+          remaining -= take;
+        }
+      });
+      return result;
+    }
+
+    async function fetchBatchFromAI(category, batchCount) {
+      const catLabel = category === 'ALL'
+        ? `campuran seimbang antara TWK (${SKD_CONFIG.topics.TWK}), TIU (${SKD_CONFIG.topics.TIU}), dan TKP (${SKD_CONFIG.topics.TKP})`
+        : `khusus kategori ${category} dengan topik: ${SKD_CONFIG.topics[category]}`;
+
+      const prompt = `Buatlah ${batchCount} soal latihan SKD CPNS ${SKD_CONFIG.year} (${SKD_CONFIG.regulation}) yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catLabel}.
+Jangan gunakan tanda kutip ganda (") di dalam isi teks soal, opsi, atau pembahasan; gunakan tanda kutip tunggal (') sebagai gantinya.
+Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur setiap item:
+- Untuk TWK dan TIU:
+  {"category": "TWK" atau "TIU", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "answer": 0-4, "explanation": "pembahasan singkat dan jelas"}
+- Untuk TKP:
+  {"category": "TKP", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "scores": [1,2,3,4,5], "explanation": "pembahasan mengapa opsi skor tertinggi paling tepat"}`;
+
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.9,
+            maxOutputTokens: 8192
+          }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || data.error || 'Gagal menghubungi /api/generate');
+      }
+
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error('Format soal yang dikembalikan AI tidak sesuai.');
+      }
+      return parsed;
+    }
+
+    async function generateQuestionsAI() {
+      const category = document.getElementById('gen-category').value;
+      const countVal = document.getElementById('gen-count').value;
+      const mode = document.getElementById('gen-mode').value;
+      const statusBox = document.getElementById('gen-status');
+      const progressWrap = document.getElementById('gen-progress-wrap');
+      const progressBar = document.getElementById('gen-progress-bar');
+      const progressText = document.getElementById('gen-progress-text');
+      const btn = document.getElementById('btn-do-generate');
+
+      btn.disabled = true;
+      btn.textContent = 'Sedang memproses...';
+      statusBox.className = 'text-xs p-3 rounded-xl bg-blue-50 text-blue-800 border border-blue-200';
+      statusBox.classList.remove('hidden');
+      progressWrap.classList.remove('hidden');
+
+      let batches = [];
+      if (countVal === 'FULL') {
+        batches = buildBatchesFromConfig();
+      } else {
+        batches = [{ cat: category, n: parseInt(countVal, 10) }];
+      }
+
+      if (mode === 'replace') {
+        questions = [];
+      }
+
+      let collected = [];
+      const totalTarget = batches.reduce((acc, b) => acc + b.n, 0);
+
+      try {
+        for (let i = 0; i < batches.length; i++) {
+          const b = batches[i];
+          statusBox.textContent = `Tahap ${i + 1}/${batches.length}: Membuat ${b.n} soal ${b.cat === 'ALL' ? 'campuran' : b.cat}... (jangan tutup tab ini)`;
+          
+          const batchResult = await fetchBatchFromAI(b.cat, b.n);
+          const fixedBatch = batchResult.slice(0, b.n).map(item => ({
+            ...item,
+            category: b.cat === 'ALL' ? item.category : b.cat
+          }));
+
+          collected = [...collected, ...fixedBatch];
+
+          questions = [...questions, ...fixedBatch];
+          localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+          updateBankSummary();
+
+          const pct = Math.min(100, Math.round((collected.length / totalTarget) * 100));
+          progressBar.style.width = `${pct}%`;
+          progressText.textContent = `${collected.length} / ${totalTarget} soal (Total di bank: ${questions.length})`;
+
+          if (i < batches.length - 1) {
+            statusBox.textContent = `Menunggu jeda 5 detik sebelum tahap ${i + 2}/${batches.length}...`;
+            await new Promise((r) => setTimeout(r, 5000));
+          }
+        }
+
+        statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+        statusBox.textContent = `Selesai! Berhasil menambah ${collected.length} soal baru. Total di bank soal sekarang: ${questions.length} soal.`;
+        setTimeout(() => {
+          closeGenerateModal();
+          progressWrap.classList.add('hidden');
+          progressBar.style.width = '0%';
+        }, 1500);
+      } catch (err) {
+        statusBox.className = 'text-xs p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-200';
+        statusBox.textContent = `Berhenti di +${collected.length} soal baru (Error: ${err.message}). Semua soal yang sudah didapat tetap AMAN tersimpan di bank soal (Total: ${questions.length} soal).`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Sekarang';
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
