@@ -242,8 +242,8 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Penyimpanan</label>
           <select id="gen-mode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="replace" selected>Ganti seluruh Bank Soal</option>
-            <option value="append">Tambahkan ke Bank Soal saat ini</option>
+            <option value="append" selected>Tampung & Tambahkan ke Bank Soal (Aman)</option>
+            <option value="replace">Ganti seluruh Bank Soal</option>
           </select>
         </div>
 
@@ -377,7 +377,8 @@
     const STORAGE_KEY_BANK = 'skd_2026_bank';
     const STORAGE_KEY_HISTORY = 'skd_2026_history';
 
-    let questions = [];
+    let questions = [];     // Seluruh stok/penampungan bank soal
+    let examQuestions = []; // Paket maks 110 soal (30 TWK, 35 TIU, 45 TKP) untuk sesi ujian aktif
     let currentIndex = 0;
     let userAnswers = {};
     let doubtFlags = {};
@@ -485,6 +486,17 @@
         alert('Bank soal kosong. Silakan generate soal baru terlebih dahulu.');
         return;
       }
+
+      // Ambil maksimal 30 TWK, 35 TIU, 45 TKP dari stok bank soal
+      const twk = questions.filter(q => q.category === 'TWK').slice(0, 30);
+      const tiu = questions.filter(q => q.category === 'TIU').slice(0, 35);
+      const tkp = questions.filter(q => q.category === 'TKP').slice(0, 45);
+      examQuestions = [...twk, ...tiu, ...tkp];
+
+      if (examQuestions.length === 0) {
+        examQuestions = questions.slice(0, 110);
+      }
+
       currentIndex = 0;
       userAnswers = {};
       doubtFlags = {};
@@ -503,7 +515,7 @@
         updateTimerDisplay();
         if (remainingSeconds <= 0) {
           clearInterval(timerInterval);
-          alert('Waktu habis! Ujian akan diselesaikan secara otomatis.');
+          alert('Waktu habis! Ujian akan diselesaikan secara otomatis. Soal yang belum dijawab tetap disimpan di Bank Soal.');
           finishExam();
         }
       }, 1000);
@@ -516,9 +528,9 @@
     }
 
     function renderQuestion() {
-      const q = questions[currentIndex];
+      const q = examQuestions[currentIndex];
       document.getElementById('q-number').textContent = currentIndex + 1;
-      document.getElementById('q-total').textContent = questions.length;
+      document.getElementById('q-total').textContent = examQuestions.length;
       document.getElementById('q-category').textContent = q.category;
       document.getElementById('q-topic').textContent = q.topic || 'Umum';
       document.getElementById('q-text').textContent = q.question;
@@ -547,7 +559,7 @@
       }).join('');
 
       document.getElementById('btn-prev').disabled = currentIndex === 0;
-      const isLast = currentIndex === questions.length - 1;
+      const isLast = currentIndex === examQuestions.length - 1;
       document.getElementById('btn-next').classList.toggle('hidden', isLast);
       document.getElementById('btn-finish').classList.toggle('hidden', !isLast);
 
@@ -582,7 +594,7 @@
     }
 
     function nextQuestion() {
-      if (currentIndex < questions.length - 1) {
+      if (currentIndex < examQuestions.length - 1) {
         currentIndex++;
         renderQuestion();
         renderGrid();
@@ -598,9 +610,9 @@
     function renderGrid() {
       const grid = document.getElementById('question-grid');
       const answeredCount = Object.keys(userAnswers).length;
-      document.getElementById('answered-count').textContent = `${answeredCount}/${questions.length} dijawab`;
+      document.getElementById('answered-count').textContent = `${answeredCount}/${examQuestions.length} dijawab`;
 
-      grid.innerHTML = questions.map((_, idx) => {
+      grid.innerHTML = examQuestions.map((_, idx) => {
         let cls = 'bg-slate-100 text-slate-700 border-slate-200';
         if (doubtFlags[idx]) cls = 'bg-amber-400 text-slate-900 border-amber-500';
         else if (userAnswers[idx] !== undefined) cls = 'bg-blue-600 text-white border-blue-700';
@@ -615,9 +627,9 @@
     }
 
     function confirmFinish() {
-      const unanswered = questions.length - Object.keys(userAnswers).length;
+      const unanswered = examQuestions.length - Object.keys(userAnswers).length;
       const msg = unanswered > 0
-        ? `Masih ada <strong>${unanswered} soal</strong> yang belum dijawab. Yakin ingin mengakhiri ujian sekarang?`
+        ? `Masih ada <strong>${unanswered} soal</strong> yang belum dijawab (akan otomatis disimpan kembali di Bank Soal). Yakin ingin mengakhiri ujian sekarang?`
         : 'Semua soal sudah dijawab. Yakin ingin mengakhiri ujian dan melihat hasil skor?';
 
       document.getElementById('modal-finish-msg').innerHTML = msg;
@@ -637,13 +649,21 @@
       clearInterval(timerInterval);
       let twk = 0, tiu = 0, tkp = 0;
 
-      questions.forEach((q, idx) => {
+      examQuestions.forEach((q, idx) => {
         const ans = userAnswers[idx];
         if (ans === undefined) return;
         if (q.category === 'TWK' && ans === q.answer) twk += 5;
         else if (q.category === 'TIU' && ans === q.answer) tiu += 5;
         else if (q.category === 'TKP' && Array.isArray(q.scores)) tkp += (q.scores[ans] || 0);
       });
+
+      // Simpan kembali HANYA soal yang belum dijawab + stok cadangan di luar sesi ini
+      const answeredQuestions = new Set(
+        examQuestions.filter((_, idx) => userAnswers[idx] !== undefined)
+      );
+      questions = questions.filter(q => !answeredQuestions.has(q));
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+      updateBankSummary();
 
       const total = twk + tiu + tkp;
       const passed = twk >= 65 && tiu >= 80 && tkp >= 166;
@@ -701,7 +721,7 @@
           : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
       });
 
-      const items = questions
+      const items = examQuestions
         .map((q, idx) => ({ q, idx }))
         .filter(item => filter === 'ALL' || item.q.category === filter);
 
@@ -743,7 +763,7 @@
       }).join('');
     }
 
-    // AI Generation via Vercel Serverless (/api/generate) with Batching
+    // AI Generation via Vercel Serverless (/api/generate) with Batching & Auto-Save
     function openGenerateModal() {
       document.getElementById('gen-status').classList.add('hidden');
       document.getElementById('gen-progress-wrap').classList.add('hidden');
@@ -762,6 +782,7 @@
 
       const prompt = `Buatlah ${batchCount} soal latihan SKD CPNS 2026 (standar KepmenPANRB 674/2026) yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catLabel}.
 Untuk TIU sertakan penalaran induktif/analogi/deret/kuantitatif.
+Jangan gunakan tanda kutip ganda (") di dalam isi teks soal, opsi, atau pembahasan; gunakan tanda kutip tunggal (') sebagai gantinya.
 Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur setiap item:
 - Untuk TWK dan TIU:
   {"category": "TWK" atau "TIU", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "answer": 0-4, "explanation": "pembahasan singkat dan jelas"}
@@ -773,8 +794,11 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.9,
-            maxOutputTokens: 8192 }
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.9,
+            maxOutputTokens: 8192
+          }
         })
       });
 
@@ -809,7 +833,7 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
       progressWrap.classList.remove('hidden');
 
       let batches = [];
-    if (count === 110) {
+      if (count === 110) {
         batches = [
           { cat: 'TWK', n: 10 },
           { cat: 'TWK', n: 10 },
@@ -828,6 +852,10 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
         batches = [{ cat: category, n: count }];
       }
 
+      if (mode === 'replace') {
+        questions = [];
+      }
+
       let collected = [];
       const totalTarget = batches.reduce((acc, b) => acc + b.n, 0);
 
@@ -837,47 +865,39 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
           statusBox.textContent = `Tahap ${i + 1}/${batches.length}: Membuat ${b.n} soal ${b.cat === 'ALL' ? 'campuran' : b.cat}... (jangan tutup tab ini)`;
           
           const batchResult = await fetchBatchFromAI(b.cat, b.n);
-const fixedBatch = batchResult.slice(0, b.n).map(item => ({
-  ...item,
-  category: b.cat === 'ALL' ? item.category : b.cat
-}));
-collected = [...collected, ...fixedBatch];
+          const fixedBatch = batchResult.slice(0, b.n).map(item => ({
+            ...item,
+            category: b.cat === 'ALL' ? item.category : b.cat
+          }));
+
+          collected = [...collected, ...fixedBatch];
+
+          // AUTO-SAVE: Langsung tampung ke Bank Soal setiap 1 batch berhasil
+          questions = [...questions, ...fixedBatch];
+          localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+          updateBankSummary();
 
           const pct = Math.min(100, Math.round((collected.length / totalTarget) * 100));
           progressBar.style.width = `${pct}%`;
-          progressText.textContent = `${collected.length} / ${totalTarget} soal`;
+          progressText.textContent = `${collected.length} / ${totalTarget} soal (Total di bank: ${questions.length})`;
 
-          // Beri jeda 3 detik antar tahap agar tidak memicu limit / high demand
+          // Beri jeda 5 detik antar tahap agar tidak memicu limit / high demand
           if (i < batches.length - 1) {
-            statusBox.textContent = `Menunggu jeda sebentar sebelum tahap ${i + 2}/${batches.length}...`;
+            statusBox.textContent = `Menunggu jeda 5 detik sebelum tahap ${i + 2}/${batches.length}...`;
             await new Promise((r) => setTimeout(r, 5000));
           }
         }
 
-        if (mode === 'replace') {
-          questions = collected;
-        } else {
-          questions = [...questions, ...collected];
-        }
-
-        localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
-        updateBankSummary();
-
         statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-        statusBox.textContent = `Selesai! Berhasil membuat ${collected.length} soal baru.`;
+        statusBox.textContent = `Selesai! Berhasil menambah ${collected.length} soal baru. Total di bank soal sekarang: ${questions.length} soal.`;
         setTimeout(() => {
           closeGenerateModal();
           progressWrap.classList.add('hidden');
           progressBar.style.width = '0%';
         }, 1500);
       } catch (err) {
-        if (collected.length > 0) {
-          questions = mode === 'replace' ? collected : [...questions, ...collected];
-          localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
-          updateBankSummary();
-        }
         statusBox.className = 'text-xs p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-200';
-        statusBox.textContent = `Berhenti di ${collected.length} soal (Error: ${err.message}). Soal yang sudah didapat tetap tersimpan.`;
+        statusBox.textContent = `Berhenti di +${collected.length} soal baru (Error: ${err.message}). Semua soal yang sudah didapat tetap AMAN tersimpan di bank soal (Total: ${questions.length} soal).`;
       } finally {
         btn.disabled = false;
         btn.textContent = 'Generate Sekarang';
