@@ -435,7 +435,7 @@
       scoring: { twkCorrect: 5, tiuCorrect: 5, tkpMin: 1, tkpMax: 5 },
       topics: {
         TWK: 'Nasionalisme, Integritas, Bela Negara, Pilar Negara, Bahasa Negara',
-        TIU: 'Verbal/Analogi, Numerik/Deret/Kuantitatif, Figural/Penalaran Induktif',
+        TIU: 'Analogi, Silogisme, Penalaran Analitis, Berhitung Cepat & Taksiran (pecahan/desimal/persentase), Deret Angka & Suku ke-n (aritmatika/geometri/larik), Perbandingan Kuantitatif (P vs Q), dan Soal Cerita (kecepatan, jarak, waktu, pekerja, aritmatika sosial)',
         TKP: 'Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, Anti Radikalisme'
       }
     };
@@ -459,7 +459,7 @@
           "Membiarkan penyebaran informasi keliru karena bukan merupakan tanggung jawab pribadi"
         ],
         answer: 1,
-        explanation: "Nasionalisme di era digital diwujudkan melalui literasi digital, verifikasi informasi, dan upaya aktif menjaga persatuan serta kebhinekaan di ruang publik."
+        explanation: "Konsep: Nasionalisme di era digital diwujudkan melalui literasi digital, verifikasi informasi, dan upaya aktif menjaga persatuan serta kebhinekaan di ruang publik. ⚡ Cara Cepat: Pilih opsi yang paling aktif, solutif, dan menjaga persatuan."
       },
       {
         category: "TWK",
@@ -473,7 +473,7 @@
           "Menandatangani laporan dengan catatan lisan bahwa atasan yang bertanggung jawab"
         ],
         answer: 1,
-        explanation: "Integritas menuntut kesesuaian antara hati nurani, aturan, dan tindakan. Menolak penyimpangan dan menggunakan saluran pelaporan resmi adalah bentuk integritas profesional."
+        explanation: "Konsep: Integritas menuntut kesesuaian antara hati nurani, aturan, dan tindakan. Menolak penyimpangan dan menggunakan saluran pelaporan resmi adalah bentuk integritas profesional. ⚡ Cara Cepat: Cari opsi yang tegas menolak pelanggaran dan menempuh jalur resmi."
       },
       {
         category: "TIU",
@@ -487,7 +487,7 @@
           "Alat di ruang rapat tidak memerlukan jaringan lokal"
         ],
         answer: 1,
-        explanation: "Premis 1: Semua A wajib B. Premis 2: Sebagian C adalah A. Maka kesimpulan sahnya adalah sebagian C wajib B."
+        explanation: "Konsep: Premis 1: Semua A wajib B. Premis 2: Sebagian C adalah A. Maka kesimpulan sahnya adalah sebagian C wajib B. ⚡ Cara Cepat: 'Semua' bertemu 'Sebagian' pasti menghasilkan kesimpulan 'Sebagian'."
       },
       {
         category: "TIU",
@@ -495,7 +495,7 @@
         question: "Perhatikan barisan bilangan berikut: 4, 7, 13, 25, 49, ... Bilangan selanjutnya yang tepat untuk melengkapi pola tersebut adalah...",
         options: ["73", "85", "97", "98", "101"],
         answer: 2,
-        explanation: "Polanya adalah penambahan yang selalu dikalikan 2: +3, +6, +12, +24, maka selanjutnya +48. Sehingga 49 + 48 = 97."
+        explanation: "Konsep: Polanya adalah penambahan yang selalu dikalikan 2: +3, +6, +12, +24, maka selanjutnya +48. Sehingga 49 + 48 = 97. ⚡ Cara Cepat: Cek selisih dua suku terakhir (49-25 = 24), kalikan 2 jadi 48, lalu 49+48 = 97."
       },
       {
         category: "TKP",
@@ -509,7 +509,7 @@
           "Meminta rekan lain untuk menghadapinya karena Anda sedang fokus bekerja"
         ],
         scores: [3, 5, 1, 2, 2],
-        explanation: "Pada TKP Pelayanan Publik, skor tertinggi (5) diberikan pada sikap empati, komunikasi tenang, permintaan maaf profesional, serta kejelasan informasi dan solusi tanpa melanggar aturan antrean."
+        explanation: "Alasan: Pada TKP Pelayanan Publik, skor tertinggi (5) diberikan pada sikap empati, komunikasi tenang, permintaan maaf profesional, serta kejelasan informasi dan solusi tanpa melanggar aturan antrean. ⚡ Kata Kunci: Empati + jelaskan solusi + tetap sesuai prosedur."
       },
       {
         category: "TKP",
@@ -523,7 +523,7 @@
           "Tetap menggunakan cara manual agar rekan kerja tidak merasa tertinggal"
         ],
         scores: [2, 5, 1, 3, 1],
-        explanation: "Aspek TIK dan jejaring kerja menekankan adaptasi teknologi sekaligus kolaborasi aktif untuk mendorong kemajuan tim secara bersama-sama."
+        explanation: "Alasan: Aspek TIK dan jejaring kerja menekankan adaptasi teknologi sekaligus kolaborasi aktif untuk mendorong kemajuan tim secara bersama-sama. ⚡ Kata Kunci: Berbagi ilmu/pelatihan, bukan mengerjakan tugas orang lain."
       }
     ];
 
@@ -886,7 +886,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
             <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold ${
               selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
             }">${labels[idx]}</span>
-            <span class="text-sm text-slate-800 leading-relaxed pt-0.5">${opt}</span>
+            <span class="text-sm text-slate-800 leading-relaxed pt-0.5">${String(opt).replace(/^[A-E]\.\s*/i, '')}</span>
           </button>
         `;
       }).join('');
@@ -1083,11 +1083,11 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
                 if (isBest) cls = 'text-emerald-700 font-semibold';
                 else if (isUser && !isBest) cls = 'text-rose-600 font-semibold';
                 const extra = isTkp ? ` [Poin ${q.scores?.[oIdx] || 0}]` : (isBest ? ' ✓ Kunci' : '');
-                return `<div class="${cls}">${labels[oIdx]}. ${opt}${isUser ? ' (Jawabanmu)' : ''}${extra}</div>`;
+                return `<div class="${cls}">${labels[oIdx]}. ${String(opt).replace(/^[A-E]\.\s*/i, '')}${isUser ? ' (Jawabanmu)' : ''}${extra}</div>`;
               }).join('')}
             </div>
             <div class="mt-2 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed">
-              <strong class="text-slate-900">Pembahasan:</strong> ${q.explanation || 'Tidak ada pembahasan.'}
+              <strong class="text-slate-900">Pembahasan:</strong> ${(q.explanation || 'Tidak ada pembahasan.').replace('⚡', '<br><strong class="text-amber-600 mt-1.5 inline-block">⚡</strong>')}
             </div>
           </div>
         `;
@@ -1118,27 +1118,88 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       return result;
     }
 
+    // 1. Pengacak posisi opsi A-E (Fisher-Yates Shuffle) agar kunci & skor TKP tidak mudah ditebak
+    function shuffleQuestionOptions(item) {
+      if (!Array.isArray(item.options) || item.options.length !== 5) return item;
+
+      const cleanedOptions = item.options.map(opt => String(opt).replace(/^[A-E]\.\s*/i, '').trim());
+      const indices = [0, 1, 2, 3, 4];
+
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+
+      const newOptions = indices.map(oldIdx => cleanedOptions[oldIdx]);
+      const result = { ...item, options: newOptions };
+
+      if (item.category === 'TKP' && Array.isArray(item.scores) && item.scores.length === 5) {
+        result.scores = indices.map(oldIdx => item.scores[oldIdx]);
+      } else if (typeof item.answer === 'number') {
+        result.answer = indices.indexOf(item.answer);
+      }
+
+      return result;
+    }
+
+    // 2. Normalisasi teks soal agar filter anti-duplikat kebal beda huruf kapital/spasi/tanda baca
+    function normalizeQuestionText(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
+    }
+
+    // 3. Saring soal ganda sebelum digabung ke Bank Soal
+    function deduplicateQuestions(existingBank, newQuestions) {
+      const seen = new Set(existingBank.map(q => normalizeQuestionText(q.question)));
+      const uniqueNew = [];
+
+      for (const q of newQuestions) {
+        const key = normalizeQuestionText(q.question);
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          uniqueNew.push(q);
+        }
+      }
+
+      return uniqueNew;
+    }
+
+    // 4. Fungsi generate soal versi HOTS BKN + Pembahasan Ganda
     async function fetchBatchFromAI(category, batchCount) {
       const catLabel = category === 'ALL'
         ? `campuran seimbang antara TWK (${SKD_CONFIG.topics.TWK}), TIU (${SKD_CONFIG.topics.TIU}), dan TKP (${SKD_CONFIG.topics.TKP})`
         : `khusus kategori ${category} dengan topik: ${SKD_CONFIG.topics[category]}`;
 
-      const prompt = `Buatlah ${batchCount} soal latihan SKD CPNS ${SKD_CONFIG.year} (${SKD_CONFIG.regulation}) yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catLabel}.
-Jangan gunakan tanda kutip ganda (") di dalam isi teks soal, opsi, atau pembahasan; gunakan tanda kutip tunggal (') sebagai gantinya.
-Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur setiap item:
+      const prompt = `Buatlah ${batchCount} soal latihan SKD CPNS ${SKD_CONFIG.year} (${SKD_CONFIG.regulation}) SETARA STANDAR HOTS CAT BKN yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catLabel}.
+
+STANDAR KUALITAS & KESULITAN WAJIB (SETARA BKN):
+1. TWK (HOTS & Menjebak): Gunakan narasi studi kasus penalaran panjang (bukan definisi hafalan). Buat ke-5 opsi jawaban terlihat sama-sama baik/benar dan mirip panjang kalimatnya agar benar-benar menguji analisis pengamalan nilai.
+2. TIU (Validitas 100%): Untuk Penalaran Analitis, Deret & Suku ke-n, Berhitung Cepat/Taksiran, Perbandingan Kuantitatif, dan Soal Cerita, pastikan SEMUA premis konsisten, tidak kontradiktif, dan seluruh tokoh/variabel yang ditanyakan wajib disebutkan posisinya di soal.
+3. TKP (Anti Tebak Pola): Buat ke-5 opsi jawaban semuanya bernuansa positif/profesional dengan panjang kalimat yang SETARA (jangan buat opsi skor 5 paling panjang atau paling menonjol). Nilai skor harus tepat berisi angka unik 1, 2, 3, 4, dan 5.
+4. VERIFIKASI DULU BARU TENTUKAN KUNCI: Hitung dan tuliskan field "explanation" TERLEBIH DAHULU secara tuntas sebelum menentukan "options" dan "answer" / "scores".
+5. Format isi "explanation" wajib dibagi dua bagian:
+   - Untuk TWK & TIU: "Konsep: [penjelasan detail langkah demi langkah]. ⚡ Cara Cepat: [trik cepat/pola/eliminasi opsi agar cepat dijawab saat ujian CAT]."
+   - Untuk TKP: "Alasan: [penjelasan mengapa opsi skor tertinggi paling tepat sesuai nilai ASN]. ⚡ Kata Kunci: [pola/kata kunci cepat untuk membedakan opsi skor 5 dan 4]."
+6. Jangan menuliskan huruf awalan opsi seperti "A. ", "B. ", "C. ", "D. ", atau "E. " di dalam teks array "options". Tulis langsung isi jawabannya saja.
+7. Jangan gunakan tanda kutip ganda (") di dalam isi teks soal, opsi, atau pembahasan; gunakan tanda kutip tunggal (') sebagai gantinya.
+
+Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan field setiap item:
 - Untuk TWK dan TIU:
-  {"category": "TWK" atau "TIU", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "answer": 0-4, "explanation": "pembahasan singkat dan jelas"}
+  {"category": "TWK" atau "TIU", "topic": "nama topik", "question": "teks soal", "explanation": "Konsep: ... ⚡ Cara Cepat: ...", "options": ["opsi 1", "opsi 2", "opsi 3", "opsi 4", "opsi 5"], "answer": 0-4}
 - Untuk TKP:
-  {"category": "TKP", "topic": "nama topik", "question": "teks soal", "options": ["A", "B", "C", "D", "E"], "scores": [1,2,3,4,5], "explanation": "pembahasan mengapa opsi skor tertinggi paling tepat"}`;
+  {"category": "TKP", "topic": "nama topik", "question": "teks soal", "explanation": "Alasan: ... ⚡ Kata Kunci: ...", "options": ["opsi 1", "opsi 2", "opsi 3", "opsi 4", "opsi 5"], "scores": [3, 1, 5, 2, 4]}`;
 
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          useSmartModel: category === 'TIU' || category === 'TWK',
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: 0.9,
+            temperature: 0.3,
             maxOutputTokens: 8192
           }
         })
@@ -1155,7 +1216,8 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
       if (!Array.isArray(parsed) || parsed.length === 0) {
         throw new Error('Format soal yang dikembalikan AI tidak sesuai.');
       }
-      return parsed;
+
+      return parsed.map(shuffleQuestionOptions);
     }
 
     async function generateQuestionsAI() {
@@ -1199,9 +1261,11 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
             category: b.cat === 'ALL' ? item.category : b.cat
           }));
 
-          collected = [...collected, ...fixedBatch];
+          // Filter anti-duplikat sebelum digabung ke Bank Soal
+          const uniqueBatch = deduplicateQuestions(questions, fixedBatch);
 
-          questions = [...questions, ...fixedBatch];
+          collected = [...collected, ...uniqueBatch];
+          questions = [...questions, ...uniqueBatch];
           localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
           updateBankSummary();
 
@@ -1216,7 +1280,7 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan struktur 
         }
 
         statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-        statusBox.textContent = `Selesai! Berhasil menambah ${collected.length} soal baru. Total di bank soal sekarang: ${questions.length} soal.`;
+        statusBox.textContent = `Selesai! Berhasil menambah ${collected.length} soal unik baru. Total di bank soal sekarang: ${questions.length} soal.`;
         setTimeout(() => {
           closeGenerateModal();
           progressWrap.classList.add('hidden');
