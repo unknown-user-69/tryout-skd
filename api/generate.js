@@ -9,11 +9,12 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'GEMINI_API_KEY belum diatur di Environment Variables Vercel.' });
   }
 
-  const model = 'gemini-3.5-flash-lite';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  // Ambil payload dan parameter tambahan dari frontend
+  const { useSearch, useSmartModel, ...bodyPayload } = req.body || {};
 
-  // Ambil payload dari frontend
-  const { useSearch, ...bodyPayload } = req.body || {};
+  // TIU & TWK HOTS pakai model lebih teliti (gemini-2.5-flash), TKP & cek aturan tetap pakai flash-lite
+  const model = useSmartModel ? 'gemini-2.5-flash' : 'gemini-3.5-flash-lite';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   // Jika mode pencarian aturan aktif, tambahkan tool Google Search & hapus responseMimeType JSON
   // (Karena API Gemini tidak mengizinkan google_search digabung langsung dengan responseMimeType: application/json)
