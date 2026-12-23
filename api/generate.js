@@ -13,7 +13,8 @@ export default async function handler(req, res) {
   const { useSearch, useSmartModel, ...bodyPayload } = req.body || {};
 
   // TIU & TWK HOTS pakai model lebih teliti (gemini-2.5-flash), TKP & cek aturan tetap pakai flash-lite
-  const model = useSmartModel ? 'gemini-2.5-flash' : 'gemini-3.5-flash-lite';
+  const model = 'gemini-3.5-flash-lite';
+
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   // Jika mode pencarian aturan aktif, tambahkan tool Google Search & hapus responseMimeType JSON
