@@ -1105,19 +1105,6 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       document.getElementById('modal-generate').classList.add('hidden');
     }
 
-    function buildBatchesFromConfig() {
-      const result = [];
-      ['TWK', 'TIU', 'TKP'].forEach(cat => {
-        let remaining = SKD_CONFIG.counts[cat];
-        while (remaining > 0) {
-          const take = Math.min(10, remaining);
-          result.push({ cat, n: take });
-          remaining -= take;
-        }
-      });
-      return result;
-    }
-
     // 1. Pengacak posisi opsi A-E (Fisher-Yates Shuffle) agar kunci & skor TKP tidak mudah ditebak
     function shuffleQuestionOptions(item) {
       if (!Array.isArray(item.options) || item.options.length !== 5) return item;
@@ -1220,6 +1207,7 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan fi
       return parsed.map(shuffleQuestionOptions);
     }
 
+    // 5. Generate soal dengan auto-topup agar tepat mencapai target (misal pas 110 soal unik)
     async function generateQuestionsAI() {
       const category = document.getElementById('gen-category').value;
       const countVal = document.getElementById('gen-count').value;
@@ -1236,51 +1224,70 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan fi
       statusBox.classList.remove('hidden');
       progressWrap.classList.remove('hidden');
 
-      let batches = [];
-      if (countVal === 'FULL') {
-        batches = buildBatchesFromConfig();
-      } else {
-        batches = [{ cat: category, n: parseInt(countVal, 10) }];
-      }
+      const targets = countVal === 'FULL'
+        ? [
+            { cat: 'TWK', target: SKD_CONFIG.counts.TWK },
+            { cat: 'TIU', target: SKD_CONFIG.counts.TIU },
+            { cat: 'TKP', target: SKD_CONFIG.counts.TKP }
+          ]
+        : [{ cat: category, target: parseInt(countVal, 10) }];
 
       if (mode === 'replace') {
         questions = [];
       }
 
       let collected = [];
-      const totalTarget = batches.reduce((acc, b) => acc + b.n, 0);
+      const totalTarget = targets.reduce((acc, t) => acc + t.target, 0);
 
       try {
-        for (let i = 0; i < batches.length; i++) {
-          const b = batches[i];
-          statusBox.textContent = `Tahap ${i + 1}/${batches.length}: Membuat ${b.n} soal ${b.cat === 'ALL' ? 'campuran' : b.cat}... (jangan tutup tab ini)`;
-          
-          const batchResult = await fetchBatchFromAI(b.cat, b.n);
-          const fixedBatch = batchResult.slice(0, b.n).map(item => ({
-            ...item,
-            category: b.cat === 'ALL' ? item.category : b.cat
-          }));
+        for (const t of targets) {
+          let gotForCat = 0;
+          let extraAttempts = 0;
+          const maxExtraAttempts = 4;
 
-          // Filter anti-duplikat sebelum digabung ke Bank Soal
-          const uniqueBatch = deduplicateQuestions(questions, fixedBatch);
+          while (gotForCat < t.target && extraAttempts <= maxExtraAttempts) {
+            const need = t.target - gotForCat;
+            const requestCount = Math.min(10, need);
+            const isTopUp = extraAttempts > 0;
 
-          collected = [...collected, ...uniqueBatch];
-          questions = [...questions, ...uniqueBatch];
-          localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
-          updateBankSummary();
+            statusBox.textContent = isTopUp
+              ? `Melengkapi ${need} soal ${t.cat === 'ALL' ? 'campuran' : t.cat} yang kurang (agar pas target)...`
+              : `Membuat ${requestCount} soal ${t.cat === 'ALL' ? 'campuran' : t.cat} (${gotForCat}/${t.target})... (jangan tutup tab ini)`;
 
-          const pct = Math.min(100, Math.round((collected.length / totalTarget) * 100));
-          progressBar.style.width = `${pct}%`;
-          progressText.textContent = `${collected.length} / ${totalTarget} soal (Total di bank: ${questions.length})`;
+            const batchResult = await fetchBatchFromAI(t.cat, requestCount);
+            const fixedBatch = batchResult.slice(0, requestCount).map(item => ({
+              ...item,
+              category: t.cat === 'ALL' ? item.category : t.cat
+            }));
 
-          if (i < batches.length - 1) {
-            statusBox.textContent = `Menunggu jeda 5 detik sebelum tahap ${i + 2}/${batches.length}...`;
-            await new Promise((r) => setTimeout(r, 5000));
+            const uniqueBatch = deduplicateQuestions(questions, fixedBatch);
+
+            if (uniqueBatch.length === 0) {
+              extraAttempts++;
+            } else {
+              const toAdd = uniqueBatch.slice(0, need);
+              collected = [...collected, ...toAdd];
+              questions = [...questions, ...toAdd];
+              gotForCat += toAdd.length;
+
+              localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questions));
+              updateBankSummary();
+
+              const pct = Math.min(100, Math.round((collected.length / totalTarget) * 100));
+              progressBar.style.width = `${pct}%`;
+              progressText.textContent = `${collected.length} / ${totalTarget} soal (Total di bank: ${questions.length})`;
+
+              if (gotForCat < t.target) {
+                extraAttempts = toAdd.length < requestCount ? extraAttempts + 1 : 0;
+                statusBox.textContent = `Menunggu jeda 5 detik sebelum lanjut melengkapi ${t.cat}...`;
+                await new Promise((r) => setTimeout(r, 5000));
+              }
+            }
           }
         }
 
         statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-        statusBox.textContent = `Selesai! Berhasil menambah ${collected.length} soal unik baru. Total di bank soal sekarang: ${questions.length} soal.`;
+        statusBox.textContent = `Selesai! Berhasil menambah tepat ${collected.length} soal unik baru. Total di bank soal sekarang: ${questions.length} soal.`;
         setTimeout(() => {
           closeGenerateModal();
           progressWrap.classList.add('hidden');
