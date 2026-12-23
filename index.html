@@ -53,7 +53,7 @@
             </span>
             <h2 class="text-2xl font-bold text-slate-900">Simulasi CAT SKD CPNS Mandiri</h2>
             <p class="text-slate-600 text-sm mt-1">
-              Latihan soal dengan konfigurasi <strong>tahun, jumlah soal, durasi, penilaian, passing grade otomatis, dan soal Figural (SVG)</strong>.
+              Latihan soal dengan konfigurasi <strong>tahun, jumlah soal, durasi, penilaian, passing grade otomatis, soal Figural (SVG), dan anti layar mati saat ujian</strong>.
             </p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
@@ -540,6 +540,36 @@
     let timerInterval = null;
     let remainingSeconds = 100 * 60;
 
+    // Screen Wake Lock API: mencegah layar HP mati saat ujian berlangsung
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => {
+            console.log('Layar kembali normal (Wake Lock dilepas).');
+          });
+        }
+      } catch (err) {
+        console.log('Wake Lock tidak didukung atau ditolak:', err.message);
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock !== null) {
+        wakeLock.release().then(() => { wakeLock = null; });
+      }
+    }
+
+    // Aktifkan ulang Wake Lock otomatis jika user sempat pindah tab lalu balik lagi ke web tryout
+    document.addEventListener('visibilitychange', async () => {
+      const isExamVisible = !document.getElementById('view-exam').classList.contains('hidden');
+      if (isExamVisible && document.visibilityState === 'visible') {
+        await requestWakeLock();
+      }
+    });
+
     function loadConfig() {
       const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
       if (saved) {
@@ -815,6 +845,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
 
     function backToHome() {
       clearInterval(timerInterval);
+      releaseWakeLock();
       renderHistory();
       showView('view-home');
     }
@@ -843,6 +874,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       renderQuestion();
       renderGrid();
       startTimer();
+      requestWakeLock();
     }
 
     function startTimer() {
@@ -871,7 +903,6 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       document.getElementById('q-total').textContent = examQuestions.length;
       document.getElementById('q-category').textContent = q.category;
       document.getElementById('q-topic').textContent = q.topic || 'Umum';
-      // Gunakan innerHTML agar SVG Figural bisa tampil
       document.getElementById('q-text').innerHTML = q.question;
 
       const catBadge = document.getElementById('q-category');
@@ -986,6 +1017,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
 
     function finishExam() {
       clearInterval(timerInterval);
+      releaseWakeLock();
       let twk = 0, tiu = 0, tkp = 0;
 
       examQuestions.forEach((q, idx) => {
@@ -1136,7 +1168,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
 
     function normalizeQuestionText(text) {
       return String(text || '')
-        .replace(/<[^>]+>/g, '') // abaikan tag SVG saat cek duplikat
+        .replace(/<[^>]+>/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '')
         .trim();
