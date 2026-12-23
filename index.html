@@ -10,6 +10,12 @@
     body { font-family: 'Inter', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Styling agar SVG Figural selalu rapi dan proporsional */
+    #q-text svg, #q-options svg, #review-list svg {
+      display: inline-block;
+      vertical-align: middle;
+      max-width: 100%;
+    }
   </style>
 </head>
 <body class="bg-gradient-to-br from-blue-100 via-sky-50 to-indigo-100 text-slate-800 min-h-screen flex flex-col">
@@ -47,7 +53,7 @@
             </span>
             <h2 class="text-2xl font-bold text-slate-900">Simulasi CAT SKD CPNS Mandiri</h2>
             <p class="text-slate-600 text-sm mt-1">
-              Latihan soal dengan konfigurasi <strong>tahun, jumlah soal, durasi, penilaian, dan passing grade otomatis</strong> yang siap dipakai lintas tahun.
+              Latihan soal dengan konfigurasi <strong>tahun, jumlah soal, durasi, penilaian, passing grade otomatis, dan soal Figural (SVG)</strong>.
             </p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
@@ -63,7 +69,7 @@
           </div>
         </div>
 
-        <!-- Passing Grade Info (Dinamis dari SKD_CONFIG) -->
+        <!-- Passing Grade Info -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100">
           <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100">
             <div class="text-xs font-semibold text-blue-700 uppercase">TWK (Wawasan Kebangsaan)</div>
@@ -214,7 +220,7 @@
 
   </main>
 
-  <!-- Modal: Pengaturan Aturan & Kisi-kisi (SKD_CONFIG Dinamis + Auto Update) -->
+  <!-- Modal: Pengaturan Aturan & Kisi-kisi -->
   <div id="modal-config" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 my-8">
       <div class="flex items-center justify-between mb-3">
@@ -222,7 +228,6 @@
         <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Tombol Auto Update Google Search via AI -->
       <div class="mb-4 p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -355,7 +360,7 @@
           <select id="gen-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="ALL">Campuran (TWK, TIU, TKP)</option>
             <option value="TWK">TWK (Wawasan Kebangsaan)</option>
-            <option value="TIU">TIU (Intelegensia Umum)</option>
+            <option value="TIU">TIU (Intelegensia Umum + Figural)</option>
             <option value="TKP">TKP (Karakteristik Pribadi)</option>
           </select>
         </div>
@@ -435,7 +440,7 @@
       scoring: { twkCorrect: 5, tiuCorrect: 5, tkpMin: 1, tkpMax: 5 },
       topics: {
         TWK: 'Nasionalisme, Integritas, Bela Negara, Pilar Negara, Bahasa Negara',
-        TIU: 'Analogi, Silogisme, Penalaran Analitis, Berhitung Cepat & Hitung Taksiran (pendekatan pecahan/desimal/persentase), Deret Angka & Suku ke-n (aritmatika/geometri/larik), Perbandingan Kuantitatif (P vs Q), dan Soal Cerita (kecepatan, jarak, waktu, pekerja, aritmatika sosial)',
+        TIU: 'Analogi Verbal, Silogisme, Penalaran Analitis, Berhitung Cepat & Hitung Taksiran (pendekatan pecahan/desimal/persentase), Deret Angka & Suku ke-n (aritmatika/geometri/larik), Perbandingan Kuantitatif (P vs Q), Soal Cerita, serta Figural SVG lengkap (Serial: Rotasi/Penambahan-Pengurangan Elemen/Perubahan Warna-Arsiran/Pergeseran Posisi, Ketidaksamaan Gambar/Odd One Out, dan Analogi Gambar)',
         TKP: 'Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, Anti Radikalisme'
       }
     };
@@ -485,11 +490,17 @@
       },
       {
         category: "TIU",
-        topic: "Deret & Pola Bilangan",
-        question: "Perhatikan barisan bilangan berikut: 4, 7, 13, 25, 49, ... Bilangan selanjutnya yang tepat untuk melengkapi pola tersebut adalah...",
-        options: ["73", "85", "97", "98", "101"],
-        answer: 2,
-        explanation: "Konsep: Polanya adalah penambahan yang selalu dikalikan 2: +3, +6, +12, +24, maka selanjutnya +48. Sehingga 49 + 48 = 97. ⚡ Cara Cepat: Cek selisih dua suku terakhir (49-25 = 24), kalikan 2 jadi 48, lalu 49+48 = 97."
+        topic: "Figural (Serial Rotasi)",
+        question: "Perhatikan pola perputaran panah berikut secara berurutan (30°, 60°, 90°, ...). Gambar selanjutnya yang paling tepat adalah...<div class='flex flex-wrap items-center gap-3 mt-3'><svg viewBox='0 0 60 60' class='w-14 h-14 border border-slate-300 rounded-lg bg-white'><g transform='rotate(30 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg><span class='text-slate-400 font-bold'>→</span><svg viewBox='0 0 60 60' class='w-14 h-14 border border-slate-300 rounded-lg bg-white'><g transform='rotate(60 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg><span class='text-slate-400 font-bold'>→</span><svg viewBox='0 0 60 60' class='w-14 h-14 border border-slate-300 rounded-lg bg-white'><g transform='rotate(90 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg><span class='text-slate-400 font-bold'>→</span><div class='w-14 h-14 border-2 border-dashed border-blue-400 rounded-lg bg-blue-50 flex items-center justify-center font-bold text-blue-600'>?</div></div>",
+        options: [
+          "<svg viewBox='0 0 60 60' class='w-12 h-12 border border-slate-200 rounded bg-white'><g transform='rotate(105 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg> Rotasi 105°",
+          "<svg viewBox='0 0 60 60' class='w-12 h-12 border border-slate-200 rounded bg-white'><g transform='rotate(120 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg> Rotasi 120°",
+          "<svg viewBox='0 0 60 60' class='w-12 h-12 border border-slate-200 rounded bg-white'><g transform='rotate(150 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg> Rotasi 150°",
+          "<svg viewBox='0 0 60 60' class='w-12 h-12 border border-slate-200 rounded bg-white'><g transform='rotate(180 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg> Rotasi 180°",
+          "<svg viewBox='0 0 60 60' class='w-12 h-12 border border-slate-200 rounded bg-white'><g transform='rotate(210 30 30)'><line x1='30' y1='46' x2='30' y2='14' stroke='#1e3a8a' stroke-width='3'/><polygon points='30,10 24,20 36,20' fill='#1e3a8a'/></g></svg> Rotasi 210°"
+        ],
+        answer: 1,
+        explanation: "Konsep: Setiap langkah panah diputar +30° searah jarum jam: 30° → 60° → 90° → maka berikutnya 90° + 30° = 120° (mengarah ke kanan-bawah). ⚡ Cara Cepat: Selisih konstan +30°, langsung cari arah jarum jam angka 4 (120°)."
       },
       {
         category: "TKP",
@@ -860,7 +871,8 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       document.getElementById('q-total').textContent = examQuestions.length;
       document.getElementById('q-category').textContent = q.category;
       document.getElementById('q-topic').textContent = q.topic || 'Umum';
-      document.getElementById('q-text').textContent = q.question;
+      // Gunakan innerHTML agar SVG Figural bisa tampil
+      document.getElementById('q-text').innerHTML = q.question;
 
       const catBadge = document.getElementById('q-category');
       if (q.category === 'TWK') catBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800';
@@ -872,7 +884,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       optionsContainer.innerHTML = q.options.map((opt, idx) => {
         const selected = userAnswers[currentIndex] === idx;
         return `
-          <button onclick="selectOption(${idx})" class="w-full text-left p-4 rounded-xl border transition flex items-start gap-3 ${
+          <button onclick="selectOption(${idx})" class="w-full text-left p-4 rounded-xl border transition flex items-center gap-3 ${
             selected
               ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600'
               : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'
@@ -880,7 +892,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
             <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold ${
               selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
             }">${labels[idx]}</span>
-            <span class="text-sm text-slate-800 leading-relaxed pt-0.5">${String(opt).replace(/^[A-E]\.\s*/i, '')}</span>
+            <span class="text-sm text-slate-800 leading-relaxed flex items-center flex-wrap gap-2">${String(opt).replace(/^[A-E]\.\s*/i, '')}</span>
           </button>
         `;
       }).join('');
@@ -1068,8 +1080,8 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
                 Skor: +${scoreEarned}
               </span>
             </div>
-            <p class="text-sm font-medium text-slate-900 whitespace-pre-line">${q.question}</p>
-            <div class="text-xs space-y-1">
+            <div class="text-sm font-medium text-slate-900 whitespace-pre-line">${q.question}</div>
+            <div class="text-xs space-y-1.5">
               ${q.options.map((opt, oIdx) => {
                 const isUser = userAns === oIdx;
                 const isBest = isTkp ? q.scores?.[oIdx] === SKD_CONFIG.scoring.tkpMax : q.answer === oIdx;
@@ -1077,7 +1089,7 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
                 if (isBest) cls = 'text-emerald-700 font-semibold';
                 else if (isUser && !isBest) cls = 'text-rose-600 font-semibold';
                 const extra = isTkp ? ` [Poin ${q.scores?.[oIdx] || 0}]` : (isBest ? ' ✓ Kunci' : '');
-                return `<div class="${cls}">${labels[oIdx]}. ${String(opt).replace(/^[A-E]\.\s*/i, '')}${isUser ? ' (Jawabanmu)' : ''}${extra}</div>`;
+                return `<div class="${cls} flex items-center flex-wrap gap-2"><span>${labels[oIdx]}.</span> ${String(opt).replace(/^[A-E]\.\s*/i, '')}<span>${isUser ? ' (Jawabanmu)' : ''}${extra}</span></div>`;
               }).join('')}
             </div>
             <div class="mt-2 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed">
@@ -1099,7 +1111,6 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       document.getElementById('modal-generate').classList.add('hidden');
     }
 
-    // 1. Pengacak posisi opsi A-E (Fisher-Yates Shuffle) agar kunci & skor TKP tidak mudah ditebak
     function shuffleQuestionOptions(item) {
       if (!Array.isArray(item.options) || item.options.length !== 5) return item;
 
@@ -1123,19 +1134,19 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       return result;
     }
 
-    // 2. Normalisasi teks soal untuk cek duplikat eksak
     function normalizeQuestionText(text) {
       return String(text || '')
+        .replace(/<[^>]+>/g, '') // abaikan tag SVG saat cek duplikat
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '')
         .trim();
     }
 
-    // 3. Ambil himpunan kata penting untuk deteksi soal parafrase (Jaccard Similarity)
     function getQuestionTokens(text) {
       const stopWords = new Set(['yang', 'dalam', 'untuk', 'pada', 'dengan', 'adalah', 'akan', 'dari', 'atau', 'oleh', 'sebagai', 'tersebut', 'bahwa', 'anda', 'jika', 'maka', 'agar', 'lebih', 'dapat', 'bisa', 'saat', 'paling', 'tepat', 'berikut', 'sikap']);
       return new Set(
         String(text || '')
+          .replace(/<[^>]+>/g, ' ')
           .toLowerCase()
           .replace(/[^a-z0-9\s]/g, ' ')
           .split(/\s+/)
@@ -1158,7 +1169,6 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       return (intersection / union) >= threshold;
     }
 
-    // 4. Saring soal ganda (sama persis maupun parafrase mirip)
     function deduplicateQuestions(existingBank, newQuestions) {
       const uniqueNew = [];
       const allAccepted = [...existingBank];
@@ -1174,7 +1184,6 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       return uniqueNew;
     }
 
-    // 5. Fungsi generate soal versi HOTS BKN + Hitung Taksiran + Anti-Parafrase + Pembersih JSON
     async function fetchBatchFromAI(category, batchCount, existingSnippets = []) {
       const catLabel = category === 'ALL'
         ? `campuran seimbang antara TWK (${SKD_CONFIG.topics.TWK}), TIU (${SKD_CONFIG.topics.TIU}), dan TKP (${SKD_CONFIG.topics.TKP})`
@@ -1187,15 +1196,20 @@ Kembalikan HANYA satu objek JSON valid tanpa teks pengantar/penutup dengan forma
       const prompt = `Buatlah ${batchCount} soal latihan SKD CPNS ${SKD_CONFIG.year} (${SKD_CONFIG.regulation}) SETARA STANDAR HOTS CAT BKN yang bersifat umum (jangan menyebut nama jabatan/instansi spesifik), kategori ${catLabel}.
 
 STANDAR KUALITAS & KESULITAN WAJIB (SETARA BKN):
-1. TWK (HOTS & Menjebak): Gunakan narasi studi kasus penalaran panjang (bukan definisi hafalan). Buat ke-5 opsi jawaban terlihat sama-sama baik/benar dan mirip panjang kalimatnya agar benar-benar menguji analisis pengamalan nilai.
-2. TIU (Validitas 100% & Variatif): Wajib menyertakan variasi soal **Hitung Taksiran / Pendekatan Cepat** (misal pembulatan pecahan/desimal/persentase), **Deret & Suku ke-n**, **Perbandingan Kuantitatif (P vs Q)**, **Soal Cerita**, dan **Penalaran Analitis/Silogisme**. Pastikan SEMUA premis konsisten, tidak kontradiktif, dan seluruh tokoh/variabel yang ditanyakan wajib disebutkan posisinya di soal.
-3. TKP (Anti Tebak Pola): Buat ke-5 opsi jawaban semuanya bernuansa positif/profesional dengan panjang kalimat yang SETARA (jangan buat opsi skor 5 paling panjang atau paling menonjol). Nilai skor harus tepat berisi angka unik 1, 2, 3, 4, dan 5.
+1. TWK (HOTS & Menjebak): Gunakan narasi studi kasus penalaran panjang (bukan definisi hafalan). Buat ke-5 opsi jawaban terlihat sama-sama baik/benar dan mirip panjang kalimatnya.
+2. TIU (Validitas 100% & Variatif): Wajib menyertakan variasi soal **Hitung Taksiran**, **Deret & Suku ke-n**, **Perbandingan Kuantitatif (P vs Q)**, **Soal Cerita**, **Penalaran Analitis/Silogisme**, DAN **Figural berbasis kode SVG**.
+   - KHUSUS TIU FIGURAL (SVG): Variasikan semua jenis Figural resmi BKN secara bergantian:
+     a. Serial Gambar: Rotasi sudut (30/45/60/90 derajat), penambahan/pengurangan elemen (garis/titik/sisi), perubahan warna/arsiran, atau pergeseran posisi elemen di dalam kotak.
+     b. Ketidaksamaan Gambar (Odd One Out): 4 gambar punya pola/rotasi sama, 1 gambar pencerminan (flip) atau beda jumlah elemen.
+     c. Analogi Gambar (A : B = C : ?): Transformasi rotasi/flip/warna/elemen.
+   - Aturan SVG WAJIB: Gunakan <svg viewBox='0 0 60 60' class='w-12 h-12 border border-slate-300 rounded bg-white'>...</svg> dan SELALU gunakan tanda kutip tunggal (') di dalam seluruh atribut HTML/SVG agar tidak merusak format JSON.
+3. TKP (Anti Tebak Pola): Buat ke-5 opsi jawaban semuanya bernuansa positif/profesional dengan panjang kalimat yang SETARA. Nilai skor harus tepat berisi angka unik 1, 2, 3, 4, dan 5.
 4. VERIFIKASI DULU BARU TENTUKAN KUNCI: Hitung dan tuliskan field "explanation" TERLEBIH DAHULU secara tuntas sebelum menentukan "options" dan "answer" / "scores".
 5. Format isi "explanation" wajib dibagi dua bagian:
-   - Untuk TWK & TIU: "Konsep: [penjelasan detail langkah demi langkah]. ⚡ Cara Cepat: [trik cepat/pola/eliminasi opsi agar cepat dijawab saat ujian CAT]."
-   - Untuk TKP: "Alasan: [penjelasan mengapa opsi skor tertinggi paling tepat sesuai nilai ASN]. ⚡ Kata Kunci: [pola/kata kunci cepat untuk membedakan opsi skor 5 dan 4]."
-6. Jangan menuliskan huruf awalan opsi seperti "A. ", "B. ", "C. ", "D. ", atau "E. " di dalam teks array "options". Tulis langsung isi jawabannya saja.
-7. Jangan gunakan tanda kutip ganda (") di dalam isi teks soal, opsi, atau pembahasan; gunakan tanda kutip tunggal (') sebagai gantinya.${avoidText}
+   - Untuk TWK & TIU: "Konsep: [penjelasan detail langkah demi langkah]. ⚡ Cara Cepat: [trik cepat/pola/eliminasi opsi]."
+   - Untuk TKP: "Alasan: [penjelasan mengapa opsi skor tertinggi paling tepat sesuai nilai ASN]. ⚡ Kata Kunci: [pola/kata kunci cepat]."
+6. Jangan menuliskan huruf awalan opsi seperti "A. ", "B. ", "C. ", "D. ", atau "E. " di dalam teks array "options".
+7. Jangan gunakan tanda kutip ganda (") di dalam isi teks soal, SVG, opsi, atau pembahasan; gunakan tanda kutip tunggal (') sebagai gantinya.${avoidText}
 
 Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan field setiap item:
 - Untuk TWK dan TIU:
@@ -1239,7 +1253,6 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan fi
       return parsed.map(shuffleQuestionOptions);
     }
 
-    // 6. Generate soal: mode "append" otomatis menambal kekurangan saja agar bank soal pas 110
     async function generateQuestionsAI() {
       const category = document.getElementById('gen-category').value;
       const countVal = document.getElementById('gen-count').value;
@@ -1260,7 +1273,6 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan fi
         questions = [];
       }
 
-      // Hitung kekurangan tiap kategori agar saat mode "append" (Tampung) bank soal selalu pas 110
       let targets = [];
       if (countVal === 'FULL') {
         ['TWK', 'TIU', 'TKP'].forEach(cat => {
@@ -1302,7 +1314,7 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks tambahan, dengan urutan fi
 
             const existingSnippets = questions
               .filter(q => q.category === t.cat)
-              .map(q => q.question.slice(0, 75));
+              .map(q => q.question.replace(/<[^>]+>/g, '').slice(0, 75));
 
             let batchResult = [];
             for (let retry = 1; retry <= 2; retry++) {
